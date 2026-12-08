@@ -1,0 +1,2424 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>牙刷保衛戰：刷出英語力 | Toothbrush Defenders</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-sky: #e0f7fa;
+      --primary-mint: #00bfa5;
+      --primary-blue: #0288d1;
+      --gold-grad: linear-gradient(135deg, #fde047 0%, #f59e0b 50%, #d97706 100%);
+      --diamond-grad: linear-gradient(135deg, #a5f3fc 0%, #38bdf8 50%, #818cf8 100%);
+      --rare-grad: linear-gradient(135deg, #86efac 0%, #10b981 100%);
+      --common-grad: linear-gradient(135deg, #e2e8f0 0%, #94a3b8 100%);
+    }
+
+    body {
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+      background: radial-gradient(circle at top, #e0f2fe 0%, #f0fdfa 55%, #e2e8f0 100%);
+      min-height: 100vh;
+      color: #1e293b;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* Custom Animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes monsterIdle {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.04) rotate(-2deg); }
+      75% { transform: scale(0.97) rotate(2deg); }
+    }
+    @keyframes shakeHit {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px) rotate(-5deg); }
+      40% { transform: translateX(10px) rotate(5deg); }
+      60% { transform: translateX(-7px); }
+      80% { transform: translateX(7px); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.7); opacity: 0; }
+      75% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes floatUpFade {
+      0% { transform: translateY(0) scale(0.9); opacity: 1; }
+      100% { transform: translateY(-55px) scale(1.15); opacity: 0; }
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+    @keyframes pulseShield {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55); }
+      50% { box-shadow: 0 0 0 14px rgba(56, 189, 248, 0); }
+    }
+
+    .animate-float { animation: floatSlow 3.2s ease-in-out infinite; }
+    .animate-monster { animation: monsterIdle 2.6s ease-in-out infinite; }
+    .animate-hit { animation: shakeHit 0.45s ease-in-out; }
+    .animate-pop { animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .animate-shield { animation: pulseShield 1.8s infinite; }
+
+    .floating-dmg {
+      position: absolute;
+      pointer-events: none;
+      animation: floatUpFade 1.1s ease-out forwards;
+      z-index: 40;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.35);
+    }
+
+    /* Rarity Styling */
+    .rarity-common { background: var(--common-grad); color: #1e293b; }
+    .rarity-rare { background: var(--rare-grad); color: #064e3b; }
+    .rarity-gold {
+      background: var(--gold-grad);
+      color: #451a03;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.45);
+    }
+    .rarity-diamond {
+      background: var(--diamond-grad);
+      color: #0c4a6e;
+      box-shadow: 0 6px 24px rgba(56, 189, 248, 0.55);
+    }
+
+    /* Card Hover & Tactile Styling */
+    .battle-card {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+    .battle-card:hover:not(:disabled) {
+      transform: translateY(-12px) scale(1.03);
+      box-shadow: 0 18px 30px -8px rgba(2, 132, 199, 0.35);
+    }
+    .battle-card:active:not(:disabled) {
+      transform: translateY(-4px) scale(0.98);
+    }
+
+    .btn-3d {
+      transition: all 0.15s ease;
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.2);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.2);
+    }
+
+    /* Scrollbar polish */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 8px; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 8px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+  </style>
+</head>
+<body class="antialiased">
+  <div id="app" class="max-w-6xl mx-auto px-3 sm:px-6 py-3 sm:py-5 min-h-screen flex flex-col">
+    <!-- Top Status Bar -->
+    <header id="top-bar" class="bg-white/90 backdrop-blur-md border-2 border-sky-200 rounded-2xl p-3 sm:px-5 shadow-md mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="Game.goHome()">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-teal-400 to-sky-500 flex items-center justify-center text-white text-2xl shadow-inner">
+          🪥
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-black text-sky-900 leading-tight tracking-tight">
+            Toothbrush Defenders
+          </h1>
+          <p class="text-xs font-bold text-teal-600">牙刷保衛戰：刷出英語力</p>
+        </div>
+      </div>
+
+      <!-- Equipped Weapon Pill -->
+      <div id="equipped-pill" onclick="Game.switchScreen('museum')" class="cursor-pointer bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-xl px-3 py-1.5 flex items-center gap-2 transition">
+        <span class="text-lg" id="hud-brush-icon">🌿</span>
+        <div class="text-left">
+          <div class="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Equipped 裝備武器</div>
+          <div id="hud-brush-name" class="text-xs sm:text-sm font-extrabold text-sky-900">Ancient Chew Stick 古代樹枝</div>
+        </div>
+      </div>
+
+      <!-- Material Inventory Mini Bar -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 bg-slate-100/90 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-bold">
+        <span title="Bamboo 竹子" class="flex items-center gap-1 bg-white px-2 py-0.5 rounded-lg shadow-sm">🎋 <span id="mat-bamboo">0</span></span>
+        <span title="Bristles 刷毛" class="flex items-center gap-1 bg-white px-2 py-0.5 rounded-lg shadow-sm">🧶 <span id="mat-bristle">0</span></span>
+        <span title="Mint 薄荷" class="flex items-center gap-1 bg-white px-2 py-0.5 rounded-lg shadow-sm">🌿 <span id="mat-mint">0</span></span>
+        <span title="Gold 黃金" class="flex items-center gap-1 bg-white px-2 py-0.5 rounded-lg shadow-sm">🪙 <span id="mat-gold">0</span></span>
+        <span title="Diamond 鑽石" class="flex items-center gap-1 bg-white px-2 py-0.5 rounded-lg shadow-sm">💎 <span id="mat-diamond">0</span></span>
+      </div>
+
+      <!-- Controls: Bilingual Helper & Sound -->
+      <div class="flex items-center gap-2">
+        <button id="btn-bilingual" onclick="Game.toggleBilingual()" class="btn-3d px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200">
+          🇹🇼 中文輔助：開啟
+        </button>
+        <button id="btn-sound" onclick="Game.toggleSound()" class="btn-3d p-2 rounded-xl text-sm bg-slate-100 hover:bg-slate-200 border border-slate-300" title="Toggle Sound">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Screen Container -->
+    <main id="screen-container" class="flex-1 flex flex-col"></main>
+
+    <!-- Custom Toast / Notification Banner -->
+    <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-4">
+      <div id="toast-content" class="bg-slate-900/95 text-white px-5 py-3 rounded-2xl shadow-2xl border border-slate-700 text-sm font-bold flex items-center gap-2"></div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * SOUND ENGINE (Web Audio API - Zero External Sound Dependencies)
+     * ============================================================================
+     */
+    const SoundFX = {
+      ctx: null,
+      enabled: true,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+      playTone(freq, type = 'sine', duration = 0.15, vol = 0.12, delay = 0) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+          gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + duration);
+        } catch (e) {}
+      },
+      click() { this.playTone(520, 'triangle', 0.08, 0.1); },
+      correct() {
+        this.playTone(523.25, 'sine', 0.12, 0.14, 0);
+        this.playTone(659.25, 'sine', 0.12, 0.14, 0.09);
+        this.playTone(783.99, 'sine', 0.22, 0.16, 0.18);
+      },
+      wrong() {
+        this.playTone(220, 'sawtooth', 0.18, 0.12, 0);
+        this.playTone(175, 'sawtooth', 0.25, 0.12, 0.14);
+      },
+      brush() {
+        // Scrubbing double swish sound
+        this.playTone(680, 'triangle', 0.09, 0.15, 0);
+        this.playTone(880, 'triangle', 0.09, 0.15, 0.09);
+        this.playTone(740, 'triangle', 0.11, 0.15, 0.18);
+      },
+      shield() {
+        this.playTone(440, 'sine', 0.18, 0.14, 0);
+        this.playTone(660, 'sine', 0.28, 0.14, 0.1);
+      },
+      buff() {
+        this.playTone(587.33, 'triangle', 0.1, 0.14, 0);
+        this.playTone(880, 'triangle', 0.2, 0.16, 0.08);
+      },
+      monsterHit() {
+        this.playTone(140, 'sawtooth', 0.22, 0.18, 0);
+      },
+      craftSuccess(rarity) {
+        const notes = rarity === 'diamond'
+          ? [523, 659, 784, 1046, 1318]
+          : rarity === 'gold'
+          ? [440, 554, 659, 880]
+          : [392, 494, 587];
+        notes.forEach((n, idx) => this.playTone(n, 'triangle', 0.18, 0.15, idx * 0.09));
+      }
+    };
+
+    /**
+     * ============================================================================
+     * GAME DATA: STORY THEATER, STAGES, QUIZZES, VOCABULARY & HISTORY EXHIBITS
+     * ============================================================================
+     */
+    const STORY_ACTS = [
+      {
+        era: "3000 B.C. • Ancient Babylon & Egypt",
+        eraZh: "西元前 3000 年 • 古巴比倫與古埃及",
+        title: "Act 1: The Twig Warriors (樹枝潔牙時代)",
+        en: "Long ago, ancient people did not have plastic toothbrushes. They chewed on the ends of special twigs called 'Chew Sticks' until the fibers became soft like a brush to clean their teeth!",
+        zh: "很久以前，古人沒有現代的牙刷。他們會咀嚼一種叫做「潔牙樹枝 (Chew Stick)」的木棒末端，直到纖維變軟像刷子一樣，用來清潔牙齒！",
+        vocab: { word: "Chew Stick", phonetic: "/tʃuː stɪk/", meaning: "潔牙樹枝" },
+        svg: `
+          <svg viewBox="0 0 260 150" class="w-60 h-36 mx-auto">
+            <rect width="260" height="150" rx="20" fill="#fef3c7"/>
+            <polygon points="20,130 85,55 150,130" fill="#f59e0b" opacity="0.8"/>
+            <polygon points="110,130 175,65 240,130" fill="#d97706" opacity="0.75"/>
+            <circle cx="205" cy="36" r="18" fill="#fbbf24"/>
+            <!-- Chew Stick Illustration -->
+            <g transform="translate(65, 72) rotate(-18)">
+              <rect x="0" y="8" width="115" height="14" rx="7" fill="#78350f"/>
+              <path d="M112,8 L135,3 M114,12 L138,10 M114,16 L138,18 M112,20 L134,25" stroke="#b45309" stroke-width="3" stroke-linecap="round"/>
+            </g>
+          </svg>`
+      },
+      {
+        era: "Tang Dynasty (619–907 A.D.) • Ancient China",
+        eraZh: "西元 619–907 年 • 中國唐朝",
+        title: "Act 2: Bamboo & Boar Bristles (竹柄豬鬃牙刷)",
+        en: "During the Tang Dynasty in China, inventors created the first bristle toothbrush! They attached stiff hog bristles from wild boars onto handles made of bamboo or animal bone.",
+        zh: "在中國唐朝時期，發明家創造了世上第一支「刷毛牙刷」！他們把野豬脖子上的硬毛（豬鬃）固定在竹子或獸骨製成的握把上。",
+        vocab: { word: "Bristles", phonetic: "/ˈbrɪs.əlz/", meaning: "牙刷的刷毛" },
+        svg: `
+          <svg viewBox="0 0 260 150" class="w-60 h-36 mx-auto">
+            <rect width="260" height="150" rx="20" fill="#dcfce7"/>
+            <!-- Bamboo stalks -->
+            <rect x="30" y="15" width="12" height="120" rx="4" fill="#22c55e" opacity="0.45"/>
+            <rect x="215" y="15" width="12" height="120" rx="4" fill="#16a34a" opacity="0.45"/>
+            <!-- Bamboo Toothbrush -->
+            <g transform="translate(50, 72) rotate(-10)">
+              <rect x="0" y="10" width="145" height="13" rx="6" fill="#84cc16" stroke="#3f6212" stroke-width="2"/>
+              <line x1="48" y1="10" x2="48" y2="23" stroke="#3f6212" stroke-width="2"/>
+              <line x1="98" y1="10" x2="98" y2="23" stroke="#3f6212" stroke-width="2"/>
+              <rect x="112" y="-6" width="30" height="16" rx="2" fill="#fef9c3" stroke="#a16207" stroke-width="1.5"/>
+              <line x1="118" y1="-6" x2="118" y2="10" stroke="#a16207" stroke-width="1.5"/>
+              <line x1="125" y1="-6" x2="125" y2="10" stroke="#a16207" stroke-width="1.5"/>
+              <line x1="132" y1="-6" x2="132" y2="10" stroke="#a16207" stroke-width="1.5"/>
+            </g>
+          </svg>`
+      },
+      {
+        era: "1780 A.D. • England",
+        eraZh: "西元 1780 年 • 英國",
+        title: "Act 3: William Addis's Prison Invention (監獄裡的靈感)",
+        en: "In 1780, an Englishman named William Addis was in prison. Watching someone sweep the floor, he drilled tiny holes into a leftover cattle bone, tied tufts of bristles into them, and started mass-producing toothbrushes!",
+        zh: "1780年，英國人威廉·阿迪斯（William Addis）在監獄中看到有人用掃把掃地，靈機一動在吃剩的牛骨上鑽小孔並綁入刷毛，出獄後成為首位量產牙刷的企業家！",
+        vocab: { word: "Handle", phonetic: "/ˈhæn.dəl/", meaning: "牙刷握把" },
+        svg: `
+          <svg viewBox="0 0 260 150" class="w-60 h-36 mx-auto">
+            <rect width="260" height="150" rx="20" fill="#e0e7ff"/>
+            <!-- Bone Handle Brush -->
+            <g transform="translate(48, 70) rotate(-12)">
+              <path d="M10,10 Q0,4 0,15 Q0,26 10,20 L145,20 Q155,20 155,14 Q155,8 145,8 Z" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+              <rect x="115" y="-8" width="34" height="16" rx="3" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+              <circle cx="122" cy="14" r="1.8" fill="#475569"/>
+              <circle cx="131" cy="14" r="1.8" fill="#475569"/>
+              <circle cx="140" cy="14" r="1.8" fill="#475569"/>
+            </g>
+            <text x="130" y="132" text-anchor="middle" font-size="13" font-weight="bold" fill="#3730a3">1780 • William Addis</text>
+          </svg>`
+      },
+      {
+        era: "1938 to Today • Modern Dental Defense",
+        eraZh: "1938 年至今 • 現代尼龍牙刷與守護任務",
+        title: "Act 4: Nylon Power vs. Sugar Bacteria! (尼龍時代與你的任務)",
+        en: "In 1938, soft synthetic Nylon bristles replaced animal hair—more hygienic and gentle on gums! Now, Sugar Bacteria & Cavities are invading Tooth Kingdom. Grab your Chew Stick first, craft legendary toothbrushes, and defend every smile!",
+        zh: "1938年，柔軟衛生的「尼龍刷毛 (Nylon)」取代了動物毛！現在，糖分細菌與蛀牙怪正入侵牙齒王國。快先拿起樹枝迎戰，再到工廠打造傳說級牙刷守護微笑吧！",
+        vocab: { word: "Cavity / Plaque", phonetic: "/ˈkæv.ə.ti/ /plæk/", meaning: "蛀牙 / 牙菌斑" },
+        svg: `
+          <svg viewBox="0 0 260 150" class="w-60 h-36 mx-auto">
+            <rect width="260" height="150" rx="20" fill="#ccfbf1"/>
+            <!-- Happy Shiny Tooth -->
+            <path d="M105,38 C105,24 125,24 130,34 C135,24 155,24 155,38 C155,62 148,108 140,108 C134,108 133,82 130,82 C127,82 126,108 120,108 C112,108 105,62 105,38 Z" fill="#ffffff" stroke="#0284c7" stroke-width="3"/>
+            <circle cx="122" cy="52" r="3" fill="#0f172a"/>
+            <circle cx="138" cy="52" r="3" fill="#0f172a"/>
+            <path d="M124,61 Q130,68 136,61" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- Sparkles -->
+            <text x="72" y="55" font-size="22">✨</text>
+            <text x="168" y="52" font-size="22">🛡️</text>
+            <text x="130" y="135" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f766e">Defend Tooth Kingdom!</text>
+          </svg>`
+      }
+    ];
+
+    const HISTORY_EXHIBITS = [
+      {
+        id: "h1",
+        unlockStage: 1,
+        year: "3000 B.C.",
+        nameEn: "Ancient Chew Stick",
+        nameZh: "古代潔牙樹枝",
+        origin: "Babylon & Egypt",
+        descEn: "Frayed twigs from aromatic trees used to rub away food debris and freshen breath.",
+        descZh: "將芳香樹木的細枝咬出纖維後摩擦牙齒表面，是最早的潔牙工具。"
+      },
+      {
+        id: "h2",
+        unlockStage: 2,
+        year: "Tang Dynasty (7th–10th C.)",
+        nameEn: "Tang Boar-Bristle Brush",
+        nameZh: "唐代竹柄豬鬃牙刷",
+        origin: "China",
+        descEn: "The world's earliest bristle toothbrush, crafted with bamboo handles and stiff wild boar hair.",
+        descZh: "世界上最早有刷毛的牙刷，以竹子或骨頭為柄，植入野豬鬃毛製成。"
+      },
+      {
+        id: "h3",
+        unlockStage: 4,
+        year: "1780 A.D.",
+        nameEn: "William Addis Bone Brush",
+        nameZh: "阿迪斯骨柄牙刷",
+        origin: "England",
+        descEn: "Designed in prison using drilled cattle bone and wire-tied bristles; the first mass-produced brush.",
+        descZh: "英國人 William Addis 在獄中用牛骨鑽孔綁入刷毛發明，開啟現代牙刷量產。"
+      },
+      {
+        id: "h4",
+        unlockStage: 7,
+        year: "1938 A.D.",
+        nameEn: "Doctor West's Miracle Tuft",
+        nameZh: "首款尼龍刷毛牙刷",
+        origin: "USA (DuPont Nylon)",
+        descEn: "Replaced animal bristles with synthetic nylon—fast-drying, softer on gums, and far more hygienic.",
+        descZh: "以杜邦公司發明的尼龍絲取代豬鬃，乾燥快、不傷牙齦且更衛生。"
+      },
+      {
+        id: "h5",
+        unlockStage: 10,
+        year: "Modern Era",
+        nameEn: "Sonic & Smart Toothbrush",
+        nameZh: "現代音波智能牙刷",
+        origin: "Global Dental Tech",
+        descEn: "Uses 30,000+ micro-vibrations per minute and built-in 2-minute timers for complete plaque removal.",
+        descZh: "每分鐘高達三萬次以上震動並內建兩分鐘計時器，全方位清除牙菌斑。"
+      }
+    ];
+
+    const VOCAB_BOOK = [
+      { word: "Toothbrush", phonetic: "/ˈtuːθ.brʌʃ/", pos: "n.", zh: "牙刷", exEn: "Change your toothbrush every 3 months.", exZh: "每三個月要更換一次牙刷。" },
+      { word: "Toothpaste", phonetic: "/ˈtuːθ.peɪst/", pos: "n.", zh: "牙膏", exEn: "Use a pea-sized amount of fluoride toothpaste.", exZh: "使用豌豆大小的含氟牙膏。" },
+      { word: "Mouthwash", phonetic: "/ˈmaʊθ.wɑːʃ/", pos: "n.", zh: "漱口水", exEn: "Mouthwash helps kill bacteria and freshen breath.", exZh: "漱口水有助於殺死細菌並保持口氣清新。" },
+      { word: "Bristles", phonetic: "/ˈbrɪs.əlz/", pos: "n.", zh: "刷毛", exEn: "Soft bristles protect your gums from bleeding.", exZh: "軟刷毛可以保護牙齦不流血。" },
+      { word: "Plaque", phonetic: "/plæk/", pos: "n.", zh: "牙菌斑", exEn: "Brushing removes sticky plaque from teeth.", exZh: "刷牙可以清除牙齒上黏黏的牙菌斑。" },
+      { word: "Cavity", phonetic: "/ˈkæv.ə.ti/", pos: "n.", zh: "蛀牙 / 齲齒", exEn: "Eating too much sugar can cause a cavity.", exZh: "吃太多糖分可能會導致蛀牙。" },
+      { word: "Enamel", phonetic: "/ɪˈnæm.əl/", pos: "n.", zh: "琺瑯質（牙釉質）", exEn: "Enamel is the hardest outer layer of your tooth.", exZh: "琺瑯質是牙齒最堅硬的外層保護膜。" },
+      { word: "Gums", phonetic: "/ɡʌmz/", pos: "n.", zh: "牙齦", exEn: "Brush gently along the gum line at a 45-degree angle.", exZh: "沿著牙齦線以45度角輕柔刷牙。" },
+      { word: "Fluoride", phonetic: "/ˈflʊər.aɪd/", pos: "n.", zh: "氟化物", exEn: "Fluoride makes tooth enamel stronger against acid.", exZh: "氟化物能讓牙齒琺瑯質更強壯以抵抗酸性物質。" },
+      { word: "Dental Floss", phonetic: "/ˈden.təl flɑːs/", pos: "n.", zh: "牙線", exEn: "Use dental floss to clean between tight teeth.", exZh: "使用牙線清潔牙刷刷不到的牙縫。" },
+      { word: "Bacteria", phonetic: "/bækˈtɪər.i.ə/", pos: "n.", zh: "細菌", exEn: "Oral bacteria turn sugar into acid.", exZh: "口腔細菌會將糖分轉化為酸性物質。" },
+      { word: "Chew Stick", phonetic: "/tʃuː stɪk/", pos: "n.", zh: "潔牙樹枝（古代牙刷）", exEn: "Ancient Egyptians cleaned teeth with a chew stick.", exZh: "古埃及人用潔牙樹枝來清潔牙齒。" }
+    ];
+
+    /**
+     * 10 STAGES DATA:
+     * Each stage has 3 Junior-High English questions + unique wave of bacteria monsters.
+     * Note on HP & Brushing Rule:
+     * - User rule: "攻擊牌為刷五次牙齒，一隻怪需要刷三次，攻擊一次可以打兩隻怪，增傷牌為牙膏，可以將攻擊牌提升成刷牙十次"
+     * - Therefore: 1 Brush Action = 5 strokes (刷5次). Standard Monster = 3 Brush Actions = 15 strokes (需刷3次 / 15刷洗度).
+     * - Toothpaste Buff boosts Attack Card to 10 strokes (刷10次 = 2 full brush cleans per hit!).
+     */
+    const STAGES = [
+      {
+        id: 1,
+        nameEn: "Stage 1: Ancient Chew Stick Trial",
+        nameZh: "第 1 關：古代樹枝初試煉",
+        subtitle: "必須使用【古代樹枝】迎戰最初的糖分小兵！",
+        forceChewStick: true,
+        monsters: [
+          { nameEn: "Sugar Blob", nameZh: "糖分小兵", maxBrushes: 3, atk: 12, color: "#4ade80", emoji: "🦠" },
+          { nameEn: "Plaque Imp", nameZh: "牙菌斑小鬼", maxBrushes: 3, atk: 12, color: "#a3e635", emoji: "👾" }
+        ],
+        drops: { bamboo: 2, bristle: 2, mint: 1, gold: 0, diamond: 0 },
+        questions: [
+          {
+            q: "Before modern toothbrushes existed, what did ancient people chew to clean their teeth?",
+            hint: "回想歷史劇場第一幕！古人會咀嚼哪種木棒？",
+            options: ["A plastic fork", "A chew stick (twig)", "A metal spoon", "A rubber eraser"],
+            answer: 1,
+            explain: "Ancient Babylonians and Egyptians chewed on twigs called 'chew sticks' until the fibers softened like a brush!（古人咀嚼樹枝纖維來潔牙。）"
+          },
+          {
+            q: "How many times a day should you brush your teeth at least?",
+            hint: "早上起床與晚上睡前各一次，每天至少幾次？",
+            options: ["Once a week", "Twice a day", "Once a month", "Only on birthdays"],
+            answer: 1,
+            explain: "Dentists recommend brushing at least TWICE a day (morning and before bed).（牙醫建議每天至少刷牙兩次。）"
+          },
+          {
+            q: "What sticky film of bacteria constantly forms on your teeth?",
+            hint: "英文叫做 Plaque，中文是「牙＿＿」？",
+            options: ["Plaque (牙菌斑)", "Honey (蜂蜜)", "Chalk (粉筆)", "Snow (白雪)"],
+            answer: 0,
+            explain: "Plaque (牙菌斑) is a sticky layer of bacteria that builds up on teeth and causes cavities if not brushed away."
+          }
+        ]
+      },
+      {
+        id: 2,
+        nameEn: "Stage 2: Tang Dynasty Bamboo Grove",
+        nameZh: "第 2 關：唐朝竹林細菌襲擊",
+        subtitle: "裝備你在工廠製作的牙刷，擊退兩隻牙菌斑怪！",
+        monsters: [
+          { nameEn: "Plaque Slime", nameZh: "牙菌斑史萊姆", maxBrushes: 3, atk: 14, color: "#34d399", emoji: "🧪" },
+          { nameEn: "Sticky Germ", nameZh: "黏黏糖細菌", maxBrushes: 3, atk: 14, color: "#facc15", emoji: "🦠" }
+        ],
+        drops: { bamboo: 2, bristle: 2, mint: 2, gold: 1, diamond: 0 },
+        questions: [
+          {
+            q: "In which Chinese dynasty was the first bristle toothbrush invented?",
+            hint: "西元 619–907 年，發明竹柄豬鬃牙刷的朝代是？",
+            options: ["Tang Dynasty (唐朝)", "Qin Dynasty (秦朝)", "Han Dynasty (漢朝)", "Xia Dynasty (夏朝)"],
+            answer: 0,
+            explain: "The first bristle toothbrush was invented during the Tang Dynasty in China using bamboo handles and boar bristles."
+          },
+          {
+            q: "How long should you spend brushing your teeth each time?",
+            hint: "一首歌的時間，大約是幾分鐘？",
+            options: ["10 seconds", "30 seconds", "2 minutes", "20 minutes"],
+            answer: 2,
+            explain: "You should brush for at least 2 minutes (120 seconds) to clean every tooth surface thoroughly!（每次刷牙至少要滿 2 分鐘。）"
+          },
+          {
+            q: "Which part of a toothbrush touches and cleans your teeth?",
+            hint: "英文是 Bristles，位於牙刷頭上的部分。",
+            options: ["The handle (握把)", "The bristles (刷毛)", "The box (包裝盒)", "The cap (刷頭蓋)"],
+            answer: 1,
+            explain: "Bristles (刷毛) are the tiny fibers on the brush head that scrub away plaque."
+          }
+        ]
+      },
+      {
+        id: 3,
+        nameEn: "Stage 3: Sweet Candy Trap",
+        nameZh: "第 3 關：甜蜜糖果陷阱",
+        subtitle: "三隻細菌同時出現！善用「刷牙一次打兩隻」的範圍攻擊！",
+        monsters: [
+          { nameEn: "Candy Gremlin", nameZh: "糖果小妖", maxBrushes: 3, atk: 13, color: "#f472b6", emoji: "🍭" },
+          { nameEn: "Soda Bubble", nameZh: "汽水酸泡怪", maxBrushes: 3, atk: 13, color: "#38bdf8", emoji: "🫧" },
+          { nameEn: "Sugar Mite", nameZh: "蔗糖蟎蟲", maxBrushes: 3, atk: 13, color: "#fb923c", emoji: "👾" }
+        ],
+        drops: { bamboo: 2, bristle: 3, mint: 2, gold: 1, diamond: 0 },
+        questions: [
+          {
+            q: "What happens when bacteria in your mouth eat sugar?",
+            hint: "細菌分解糖分後會產生什麼物質腐蝕牙齒？",
+            options: ["They make acid that hurts teeth", "They make pure water", "They turn into diamonds", "They clean your tongue"],
+            answer: 0,
+            explain: "Bacteria feed on sugar and produce ACID, which attacks tooth enamel and causes cavities!（細菌吃糖會產生酸，侵蝕琺瑯質。）"
+          },
+          {
+            q: "What type of bristles are recommended by most dentists?",
+            hint: "太硬會傷牙齦，所以應該選哪一種刷毛？",
+            options: ["Soft bristles (軟毛)", "Metal wire bristles (鋼絲毛)", "Sharp wooden bristles (尖木毛)", "Rock bristles (石頭毛)"],
+            answer: 0,
+            explain: "Soft bristles (軟刷毛) clean effectively without damaging your gums or tooth enamel."
+          },
+          {
+            q: "Which liquid helps rinse away bacteria and protect teeth for a whole round?",
+            hint: "也是我們遊戲中的防禦牌「漱口水」！",
+            options: ["Mouthwash (漱口水)", "Cola (可樂)", "Soy sauce (醬油)", "Lemon juice (檸檬汁)"],
+            answer: 0,
+            explain: "Mouthwash (漱口水) reaches areas brushing might miss and reduces bacteria in your mouth."
+          }
+        ]
+      },
+      {
+        id: 4,
+        nameEn: "Stage 4: 1780 London Workshop",
+        nameZh: "第 4 關：1780 倫敦骨柄工坊",
+        subtitle: "活用【牙膏增傷牌】將刷牙提升為十次，一次帶走殘血細菌！",
+        monsters: [
+          { nameEn: "Acid Creeper", nameZh: "酸蝕潛行者", maxBrushes: 3, atk: 16, color: "#a855f7", emoji: "🧪" },
+          { nameEn: "Tartar Scout", nameZh: "牙結石斥候", maxBrushes: 3, atk: 16, color: "#eab308", emoji: "🪨" },
+          { nameEn: "Cavity Larva", nameZh: "蛀牙幼蟲", maxBrushes: 3, atk: 15, color: "#ef4444", emoji: "🐛" }
+        ],
+        drops: { bamboo: 2, bristle: 3, mint: 3, gold: 2, diamond: 0 },
+        questions: [
+          {
+            q: "Who invented the first mass-produced toothbrush in England in 1780?",
+            hint: "在監獄中用牛骨鑽孔做牙刷的英國人？",
+            options: ["William Addis", "Isaac Newton", "William Shakespeare", "Harry Potter"],
+            answer: 0,
+            explain: "William Addis designed a bone-and-bristle toothbrush in prison in 1780 and later founded Wisdom Toothbrushes."
+          },
+          {
+            q: "What mineral in toothpaste strengthens tooth enamel against cavities?",
+            hint: "常見於含「氟」牙膏中的成分，英文是 Fluoride。",
+            options: ["Fluoride (氟化物)", "Sugar (糖)", "Vinegar (醋)", "Saltwater (鹽水)"],
+            answer: 0,
+            explain: "Fluoride (氟化物) helps rebuild weakened tooth enamel and prevents tooth decay."
+          },
+          {
+            q: "How often should you replace your toothbrush with a new one?",
+            hint: "刷毛開花或使用滿幾個月就該換新牙刷？",
+            options: ["Every 3 to 4 months", "Every 5 years", "Never", "Every 10 years"],
+            answer: 0,
+            explain: "Replace your toothbrush every 3–4 months, or sooner if the bristles become frayed!（每3到4個月更換一次牙刷。）"
+          }
+        ]
+      },
+      {
+        id: 5,
+        nameEn: "Stage 5: Bass Method Academy",
+        nameZh: "第 5 關：貝氏刷牙法考驗",
+        subtitle: "細菌攻勢變強了！別忘了適時開啟【漱口水護盾】！",
+        monsters: [
+          { nameEn: "Gum Biter", nameZh: "牙齦咬咬怪", maxBrushes: 3, atk: 18, color: "#f43f5e", emoji: "👹" },
+          { nameEn: "Plaque Knight", nameZh: "牙菌斑騎士", maxBrushes: 3, atk: 18, color: "#14b8a6", emoji: "🛡️" },
+          { nameEn: "Sugar Bat", nameZh: "夜食糖蝙蝠", maxBrushes: 3, atk: 17, color: "#8b5cf6", emoji: "🦇" }
+        ],
+        drops: { bamboo: 3, bristle: 3, mint: 3, gold: 2, diamond: 1 },
+        questions: [
+          {
+            q: "In the Bass Brushing Method, at what angle should you hold your toothbrush against the gums?",
+            hint: "貝氏刷牙法著名的傾斜角度是多少度？",
+            options: ["45-degree angle (45度角)", "90-degree angle (90度直角)", "180-degree angle", "0-degree angle"],
+            answer: 0,
+            explain: "Hold your toothbrush at a 45-degree angle toward the gum line and brush gently in short strokes."
+          },
+          {
+            q: "What is the hardest outer layer of a human tooth called?",
+            hint: "保護牙齒最外層的白色堅硬組織「琺瑯質」。",
+            options: ["Enamel (琺瑯質)", "Muscle (肌肉)", "Skin (皮膚)", "Cartilage (軟骨)"],
+            answer: 0,
+            explain: "Tooth enamel (琺瑯質) is the hardest substance in the human body, protecting the inner tooth."
+          },
+          {
+            q: "What tool cleans between tight teeth where toothbrush bristles cannot reach?",
+            hint: "細細的一條線，專門清潔牙縫的「牙線」。",
+            options: ["Dental floss (牙線)", "A paintbrush (油漆刷)", "A comb (梳子)", "Chopsticks (筷子)"],
+            answer: 0,
+            explain: "Dental floss (牙線) removes plaque and food particles trapped between teeth."
+          }
+        ]
+      },
+      {
+        id: 6,
+        nameEn: "Stage 6: Midnight Snack Ambush",
+        nameZh: "第 6 關：宵夜不刷牙突襲",
+        subtitle: "四隻細菌分批襲來！每回合只有 60 秒思考，快準狠出牌！",
+        monsters: [
+          { nameEn: "Midnight Cookie", nameZh: "宵夜餅乾怪", maxBrushes: 3, atk: 18, color: "#d97706", emoji: "🍪" },
+          { nameEn: "Syrup Blob", nameZh: "濃糖漿怪", maxBrushes: 3, atk: 18, color: "#ec4899", emoji: "🍮" },
+          { nameEn: "Acid Spitter", nameZh: "噴酸細菌", maxBrushes: 3, atk: 19, color: "#22c55e", emoji: "🧪" },
+          { nameEn: "Plaque Drone", nameZh: "菌斑偵察兵", maxBrushes: 3, atk: 17, color: "#06b6d4", emoji: "👾" }
+        ],
+        drops: { bamboo: 3, bristle: 4, mint: 3, gold: 2, diamond: 1 },
+        questions: [
+          {
+            q: "Why is brushing before bedtime especially important?",
+            hint: "睡覺時口水分泌變少，細菌最容易趁機作怪！",
+            options: ["Saliva decreases at night, so bacteria grow faster", "Teeth fall out if you don't", "Toothpaste tastes better at night", "Pillows get dirty"],
+            answer: 0,
+            explain: "While sleeping, your mouth produces less saliva (口水), giving bacteria more time to produce cavity-causing acid."
+          },
+          {
+            q: "How much toothpaste does a junior high student need on the brush?",
+            hint: "不需要擠滿整支牙刷，只要一顆「豌豆」大小即可！",
+            options: ["A pea-sized amount (豌豆大小)", "The whole tube (整條牙膏)", "A bucket full (一整桶)", "Zero toothpaste"],
+            answer: 0,
+            explain: "A pea-sized (豌豆大小) amount of fluoride toothpaste is plenty for effective cleaning."
+          },
+          {
+            q: "Which part of your mouth besides teeth harbors bacteria that cause bad breath?",
+            hint: "刷完牙也別忘了輕輕刷一下「舌頭」！",
+            options: ["Your tongue (舌頭)", "Your ears (耳朵)", "Your eyebrows (眉毛)", "Your elbows (手肘)"],
+            answer: 0,
+            explain: "Gently brushing your tongue (舌頭) removes odor-causing bacteria and keeps breath fresh."
+          }
+        ]
+      },
+      {
+        id: 7,
+        nameEn: "Stage 7: 1938 Nylon Revolution",
+        nameZh: "第 7 關：1938 尼龍科技防線",
+        subtitle: "尼龍刷毛問世！對抗更加頑強的牙結石戰隊！",
+        monsters: [
+          { nameEn: "Tartar Golem", nameZh: "牙結石巨像", maxBrushes: 3, atk: 21, color: "#78716c", emoji: "🗿" },
+          { nameEn: "Soda Fizzler", nameZh: "碳酸氣泡怪", maxBrushes: 3, atk: 20, color: "#3b82f6", emoji: "🥤" },
+          { nameEn: "Gingivitis Imp", nameZh: "牙齦炎小惡魔", maxBrushes: 3, atk: 20, color: "#ef4444", emoji: "👿" },
+          { nameEn: "Plaque Lancer", nameZh: "菌斑長槍兵", maxBrushes: 3, atk: 19, color: "#10b981", emoji: "🦠" }
+        ],
+        drops: { bamboo: 4, bristle: 4, mint: 4, gold: 3, diamond: 1 },
+        questions: [
+          {
+            q: "In 1938, what synthetic material replaced animal hair in toothbrushes?",
+            hint: "杜邦公司發明、至今仍廣泛使用的合成纖維「尼龍」。",
+            options: ["Nylon (尼龍)", "Cotton (棉花)", "Glass (玻璃)", "Iron (鐵絲)"],
+            answer: 0,
+            explain: "In 1938, DuPont introduced nylon bristles, making toothbrushes much cleaner and softer than boar hair."
+          },
+          {
+            q: "What happens if plaque stays on your teeth too long and hardens?",
+            hint: "牙菌斑鈣化變硬後會變成「牙結石 (Tartar)」。",
+            options: ["It turns into hard tartar (牙結石)", "It turns into gold", "It disappears forever", "It becomes a new tooth"],
+            answer: 0,
+            explain: "Hardened plaque becomes tartar (牙結石), which only a dentist can remove with special tools."
+          },
+          {
+            q: "What is the English word for '蛀牙'?",
+            hint: "以字母 C 開頭，同時也有「洞、空腔」的意思。",
+            options: ["Cavity", "Castle", "Camera", "Carpet"],
+            answer: 0,
+            explain: "A 'cavity' is a permanently damaged area or tiny hole in the hard surface of a tooth."
+          }
+        ]
+      },
+      {
+        id: 8,
+        nameEn: "Stage 8: Enamel Fortress Siege",
+        nameZh: "第 8 關：琺瑯質要塞保衛戰",
+        subtitle: "試著在工廠打造【黃金】或【鑽石】牙刷獲得強力被動加成！",
+        monsters: [
+          { nameEn: "Acid Baron", nameZh: "酸性男爵", maxBrushes: 3, atk: 22, color: "#9333ea", emoji: "🧛" },
+          { nameEn: "Sugar Bomber", nameZh: "糖霜轟炸機", maxBrushes: 3, atk: 22, color: "#f97316", emoji: "💣" },
+          { nameEn: "Plaque Hydra", nameZh: "多頭牙菌斑怪", maxBrushes: 3, atk: 21, color: "#059669", emoji: "🐉" },
+          { nameEn: "Cavity Scout", nameZh: "蛀牙突擊兵", maxBrushes: 3, atk: 20, color: "#e11d48", emoji: "👾" }
+        ],
+        drops: { bamboo: 4, bristle: 4, mint: 4, gold: 3, diamond: 2 },
+        questions: [
+          {
+            q: "If you just drank acidic soda or orange juice, how long should you wait before brushing?",
+            hint: "剛喝完酸性飲料琺瑯質會暫時軟化，建議先漱口並等幾分鐘再刷？",
+            options: ["Wait about 30 minutes", "Brush immediately with hard force", "Never brush again", "Wait 3 days"],
+            answer: 0,
+            explain: "Waiting 30 minutes allows your saliva to neutralize the acid so brushing won't wear away softened enamel."
+          },
+          {
+            q: "Which of these snacks is healthiest for your teeth?",
+            hint: "哪一種食物不會讓細菌產生大量酸性物質？",
+            options: ["Cheese and crunchy vegetables", "Sticky caramel candy", "Sweet bubble tea", "Sour gummy worms"],
+            answer: 0,
+            explain: "Cheese contains calcium and boosts saliva, while crunchy veggies help clean tooth surfaces naturally."
+          },
+          {
+            q: "How often should you visit a dentist for a regular check-up?",
+            hint: "每半年（6個月）看一次牙醫定期檢查與洗牙！",
+            options: ["Every 6 months", "Every 6 years", "Only when a tooth falls out", "Never"],
+            answer: 0,
+            explain: "Visiting the dentist every 6 months helps catch small problems early and keeps teeth healthy."
+          }
+        ]
+      },
+      {
+        id: 9,
+        nameEn: "Stage 9: General Plaque's Vanguard",
+        nameZh: "第 9 關：牙菌斑將軍親衛隊",
+        subtitle: "最終決戰前哨！精準分配「刷牙」與「牙膏增傷」消滅菁英怪！",
+        monsters: [
+          { nameEn: "General Plaque", nameZh: "牙菌斑大將軍", maxBrushes: 3, atk: 24, color: "#0d9488", emoji: "👺" },
+          { nameEn: "Tartar Warden", nameZh: "結石典獄長", maxBrushes: 3, atk: 23, color: "#64748b", emoji: "⛓️" },
+          { nameEn: "Acid Alchemist", nameZh: "酸液煉金師", maxBrushes: 3, atk: 23, color: "#7c3aed", emoji: "⚗️" },
+          { nameEn: "Sugar Juggernaut", nameZh: "方糖重裝兵", maxBrushes: 3, atk: 22, color: "#db2777", emoji: "🧊" }
+        ],
+        drops: { bamboo: 5, bristle: 5, mint: 5, gold: 4, diamond: 3 },
+        questions: [
+          {
+            q: "What does 'bleeding gums' while brushing usually warn you about?",
+            hint: "刷牙流血通常是牙齦發炎的警訊，該怎麼辦？",
+            options: ["Early gum inflammation—brush gently & floss daily", "Your teeth are too strong", "You should stop brushing forever", "You ate too many apples"],
+            answer: 0,
+            explain: "Bleeding gums are often a sign of gingivitis (牙齦炎) caused by plaque along the gum line."
+          },
+          {
+            q: "After brushing your teeth, how should you store your toothbrush?",
+            hint: "牙刷應該直立風乾，還是放進密閉潮濕的盒子？",
+            options: ["Upright in open air to dry", "Sealed in a wet plastic bag", "Lying on the bathroom floor", "Under your pillow"],
+            answer: 0,
+            explain: "Storing your toothbrush upright in open air lets it dry quickly and prevents bacteria growth."
+          },
+          {
+            q: "Complete the sentence: 'Prevention is better than _____.'",
+            hint: "英語諺語：「預防勝於治療 (cure)」。",
+            options: ["cure (治療)", "candy (糖果)", "plaque (牙菌斑)", "pain (疼痛)"],
+            answer: 0,
+            explain: "'Prevention is better than cure' means taking care of your teeth daily prevents painful cavities!"
+          }
+        ]
+      },
+      {
+        id: 10,
+        nameEn: "Stage 10: Cavity King's Fortress",
+        nameZh: "第 10 關：蛀牙大魔王最終決戰",
+        subtitle: "守護牙齒王國的最後一戰！發揮所有牙刷與英文知識擊敗蛀牙魔王！",
+        monsters: [
+          { nameEn: "Cavity King", nameZh: "蛀牙大魔王", maxBrushes: 3, atk: 26, color: "#dc2626", emoji: "👑" },
+          { nameEn: "Royal Decay Guard", nameZh: "皇家腐蝕禁衛", maxBrushes: 3, atk: 24, color: "#7e22ce", emoji: "😈" },
+          { nameEn: "Mega Tartar Beast", nameZh: "巨型牙結石獸", maxBrushes: 3, atk: 24, color: "#b45309", emoji: "🦖" },
+          { nameEn: "Acid Witch", nameZh: "酸蝕女巫", maxBrushes: 3, atk: 23, color: "#15803d", emoji: "🧙‍♀️" }
+        ],
+        drops: { bamboo: 6, bristle: 6, mint: 6, gold: 5, diamond: 5 },
+        questions: [
+          {
+            q: "Which brushing habit covers ALL areas of your mouth properly?",
+            hint: "外側、內側、咬合面都要刷到，還要搭配什麼？",
+            options: ["Outer, inner, chewing surfaces + flossing", "Only brushing the front smile teeth", "Brushing for 5 seconds with water only", "Chewing gum instead of brushing"],
+            answer: 0,
+            explain: "Clean outer surfaces, inner surfaces, chewing surfaces, your tongue, and floss between teeth!"
+          },
+          {
+            q: "Why should you NEVER share your toothbrush with another person?",
+            hint: "共用牙刷會交換什麼造成感染風險？",
+            options: ["It spreads bacteria and viruses", "The bristles will melt", "It loses its color", "It becomes too heavy"],
+            answer: 0,
+            explain: "Sharing a toothbrush transfers saliva, bacteria, and germs between people."
+          },
+          {
+            q: "What is the golden rule of dental care you learned in Toothbrush Defenders?",
+            hint: "每天刷兩次、每次兩分鐘、含氟牙膏加牙線！",
+            options: ["Brush 2x daily for 2 mins with fluoride & floss!", "Eat candy before bed without brushing", "Use a hard wire brush once a year", "Never drink water"],
+            answer: 0,
+            explain: "Congratulations! Brush twice a day for 2 minutes with fluoride toothpaste, floss daily, and keep your smile bright!"
+          }
+        ]
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * FACTORY CRAFTING OPTIONS
+     * ============================================================================
+     */
+    const CRAFT_HANDLES = [
+      { id: "bamboo", nameEn: "Eco Bamboo", nameZh: "天然竹柄", color: "#84cc16", stroke: "#3f6212" },
+      { id: "bone", nameEn: "Classic Ivory Bone", nameZh: "經典象牙骨柄", color: "#f8fafc", stroke: "#64748b" },
+      { id: "ocean", nameEn: "Ocean Resin", nameZh: "深海琉璃柄", color: "#38bdf8", stroke: "#0369a1" },
+      { id: "royal", nameEn: "Royal Gold-Trim", nameZh: "皇家金紋柄", color: "#fbbf24", stroke: "#b45309" }
+    ];
+
+    const CRAFT_BRISTLES = [
+      { id: "boar", nameEn: "Tang Boar Bristle", nameZh: "唐風韌性刷毛", color: "#fef3c7" },
+      { id: "nylon", nameEn: "Ultra-Soft Nylon", nameZh: "極細軟尼龍毛", color: "#e0f2fe" },
+      { id: "mint", nameEn: "Mint-Infused Fiber", nameZh: "薄荷潔淨纖維", color: "#6ee7b7" },
+      { id: "diamond", nameEn: "Crystal Sonic Tuft", nameZh: "水晶音波刷毛", color: "#c4b5fd" }
+    ];
+
+    /**
+     * ============================================================================
+     * MAIN GAME CONTROLLER & STATE
+     * ============================================================================
+     */
+    const Game = {
+      STORAGE_KEY: "toothbrush_defenders_save_v1",
+      state: {
+        seenIntro: false,
+        bilingual: true,
+        unlockedStage: 1,
+        clearedStages: [],
+        materials: { bamboo: 2, bristle: 2, mint: 1, gold: 0, diamond: 0 },
+        museumBrushes: [], // Crafted toothbrushes stored here
+        equippedBrushId: "chew_stick",
+        currentScreen: "story", // story | hub | stage_select | quiz | battle | factory | museum | vocab
+        storyStep: 0,
+        activeStageId: 1,
+        quizState: null,
+        battleState: null,
+        lastCrafted: null,
+        museumFilter: "all"
+      },
+
+      init() {
+        this.loadSave();
+        this.updateTopBar();
+        if (!this.state.seenIntro) {
+          this.switchScreen("story");
+        } else {
+          this.switchScreen("hub");
+        }
+      },
+
+      loadSave() {
+        try {
+          const raw = localStorage.getItem(this.STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            this.state = { ...this.state, ...parsed };
+          }
+        } catch (e) {}
+      },
+
+      saveGame() {
+        try {
+          const toSave = {
+            seenIntro: this.state.seenIntro,
+            bilingual: this.state.bilingual,
+            unlockedStage: this.state.unlockedStage,
+            clearedStages: this.state.clearedStages,
+            materials: this.state.materials,
+            museumBrushes: this.state.museumBrushes,
+            equippedBrushId: this.state.equippedBrushId
+          };
+          localStorage.setItem(this.STORAGE_KEY, JSON.stringify(toSave));
+        } catch (e) {}
+        this.updateTopBar();
+      },
+
+      resetProgress() {
+        localStorage.removeItem(this.STORAGE_KEY);
+        location.reload();
+      },
+
+      showToast(msg, icon = "✨") {
+        const box = document.getElementById("toast-box");
+        const content = document.getElementById("toast-content");
+        content.innerHTML = `<span class="text-lg">${icon}</span><span>${msg}</span>`;
+        box.classList.remove("opacity-0", "translate-y-4");
+        clearTimeout(this._toastTimer);
+        this._toastTimer = setTimeout(() => {
+          box.classList.add("opacity-0", "translate-y-4");
+        }, 2800);
+      },
+
+      toggleBilingual() {
+        SoundFX.click();
+        this.state.bilingual = !this.state.bilingual;
+        this.saveGame();
+        this.render();
+        this.showToast(
+          this.state.bilingual ? "已開啟中文學習輔助 (Bilingual Mode ON)" : "已切換為純英文挑戰模式 (English Only Mode)",
+          this.state.bilingual ? "🇹🇼" : "🇺🇸"
+        );
+      },
+
+      toggleSound() {
+        SoundFX.enabled = !SoundFX.enabled;
+        document.getElementById("btn-sound").textContent = SoundFX.enabled ? "🔊" : "🔇";
+        if (SoundFX.enabled) SoundFX.click();
+      },
+
+      getEquippedBrush(forceChewStick = false) {
+        if (forceChewStick || this.state.equippedBrushId === "chew_stick" || this.state.museumBrushes.length === 0) {
+          return {
+            id: "chew_stick",
+            nameEn: "Ancient Chew Stick",
+            nameZh: "古代潔牙樹枝",
+            rarity: "common",
+            rarityZh: "初始木器",
+            bonusTextEn: "Basic twig weapon (Stage 1 Starter)",
+            bonusTextZh: "初始樹枝武器（第1關專用，通關後可換手作牙刷）",
+            bonusType: "none",
+            handleId: "bamboo",
+            bristleId: "boar"
+          };
+        }
+        return this.state.museumBrushes.find(b => b.id === this.state.equippedBrushId) || this.state.museumBrushes[0];
+      },
+
+      updateTopBar() {
+        const brush = this.getEquippedBrush();
+        document.getElementById("hud-brush-icon").textContent = brush.id === "chew_stick" ? "🌿" : (brush.rarity === "diamond" ? "💎" : brush.rarity === "gold" ? "👑" : "🪥");
+        document.getElementById("hud-brush-name").textContent = `${brush.nameEn} (${brush.nameZh})`;
+
+        const m = this.state.materials;
+        document.getElementById("mat-bamboo").textContent = m.bamboo;
+        document.getElementById("mat-bristle").textContent = m.bristle;
+        document.getElementById("mat-mint").textContent = m.mint;
+        document.getElementById("mat-gold").textContent = m.gold;
+        document.getElementById("mat-diamond").textContent = m.diamond;
+
+        const btnBi = document.getElementById("btn-bilingual");
+        btnBi.textContent = this.state.bilingual ? "🇹🇼 中文輔助：開啟" : "🇺🇸 純英文挑戰";
+        btnBi.className = this.state.bilingual
+          ? "btn-3d px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200"
+          : "btn-3d px-3 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white border border-indigo-700 hover:bg-indigo-700";
+      },
+
+      goHome() {
+        SoundFX.click();
+        this.clearBattleTimer();
+        this.switchScreen("hub");
+      },
+
+      switchScreen(screen) {
+        this.clearBattleTimer();
+        this.state.currentScreen = screen;
+        this.render();
+      },
+
+      clearBattleTimer() {
+        if (this._battleInterval) {
+          clearInterval(this._battleInterval);
+          this._battleInterval = null;
+        }
+      },
+
+      /**
+       * ========================================================================
+       * SVG TOOTHBRUSH GENERATOR (Used in Factory, Museum & Battle HUD)
+       * ========================================================================
+       */
+      renderToothbrushSVG(handleId, bristleId, rarity = "common", sizeClass = "w-48 h-24") {
+        const h = CRAFT_HANDLES.find(x => x.id === handleId) || CRAFT_HANDLES[0];
+        const b = CRAFT_BRISTLES.find(x => x.id === bristleId) || CRAFT_BRISTLES[0];
+        const glowColor = rarity === "diamond" ? "#38bdf8" : rarity === "gold" ? "#f59e0b" : rarity === "rare" ? "#10b981" : "#94a3b8";
+
+        return `
+          <svg viewBox="0 0 260 100" class="${sizeClass} mx-auto drop-shadow-md">
+            <defs>
+              <filter id="glow-${rarity}" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="${glowColor}" flood-opacity="0.55"/>
+              </filter>
+            </defs>
+            <g filter="url(#glow-${rarity})" transform="translate(12, 22)">
+              <!-- Handle -->
+              <rect x="0" y="34" width="225" height="18" rx="9" fill="${h.color}" stroke="${h.stroke}" stroke-width="2.5"/>
+              <!-- Grip Accent -->
+              <rect x="28" y="38" width="54" height="10" rx="5" fill="#ffffff" opacity="0.45"/>
+              <!-- Bristle Head -->
+              <rect x="165" y="10" width="52" height="24" rx="4" fill="${b.color}" stroke="${h.stroke}" stroke-width="2"/>
+              <line x1="175" y1="10" x2="175" y2="34" stroke="${h.stroke}" stroke-width="1.5" opacity="0.6"/>
+              <line x1="186" y1="10" x2="186" y2="34" stroke="${h.stroke}" stroke-width="1.5" opacity="0.6"/>
+              <line x1="197" y1="10" x2="197" y2="34" stroke="${h.stroke}" stroke-width="1.5" opacity="0.6"/>
+              <line x1="208" y1="10" x2="208" y2="34" stroke="${h.stroke}" stroke-width="1.5" opacity="0.6"/>
+              ${rarity === "gold" ? `<text x="115" y="48" font-size="14">👑</text>` : ""}
+              ${rarity === "diamond" ? `<text x="115" y="48" font-size="14">💎</text>` : ""}
+            </g>
+          </svg>
+        `;
+      },
+
+      /**
+       * ========================================================================
+       * MAIN RENDER ROUTER
+       * ========================================================================
+       */
+      render() {
+        const container = document.getElementById("screen-container");
+        switch (this.state.currentScreen) {
+          case "story":
+            container.innerHTML = this.viewStoryTheater();
+            break;
+          case "hub":
+            container.innerHTML = this.viewHub();
+            break;
+          case "stage_select":
+            container.innerHTML = this.viewStageSelect();
+            break;
+          case "quiz":
+            container.innerHTML = this.viewQuiz();
+            break;
+          case "battle":
+            container.innerHTML = this.viewBattle();
+            break;
+          case "factory":
+            container.innerHTML = this.viewFactory();
+            break;
+          case "museum":
+            container.innerHTML = this.viewMuseum();
+            break;
+          case "vocab":
+            container.innerHTML = this.viewVocabBook();
+            break;
+        }
+      },
+
+      /**
+       * ========================================================================
+       * VIEW 1: OPENING TOOTHBRUSH HISTORY THEATER (牙刷歷史小故事劇場)
+       * ========================================================================
+       */
+      viewStoryTheater() {
+        const idx = this.state.storyStep;
+        const act = STORY_ACTS[idx];
+        const isLast = idx === STORY_ACTS.length - 1;
+
+        return `
+          <div class="flex-1 flex items-center justify-center py-2">
+            <div class="bg-white rounded-3xl border-4 border-amber-300 shadow-2xl max-w-3xl w-full p-5 sm:p-8 animate-pop relative overflow-hidden">
+              <!-- Theater Curtain Header -->
+              <div class="flex items-center justify-between border-b-2 border-amber-100 pb-3 mb-5">
+                <div class="flex items-center gap-2">
+                  <span class="text-2xl">🎭</span>
+                  <div>
+                    <span class="text-xs font-black uppercase tracking-wider text-amber-600">Toothbrush History Theater</span>
+                    <h2 class="text-base sm:text-lg font-black text-slate-800">牙刷歷史小故事劇場 (${idx + 1} / ${STORY_ACTS.length})</h2>
+                  </div>
+                </div>
+                <button onclick="Game.finishStory()" class="btn-3d px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-600">
+                  Skip 跳過劇場 ⏭️
+                </button>
+              </div>
+
+              <!-- Era Pill -->
+              <div class="text-center mb-3">
+                <span class="inline-block bg-amber-100 text-amber-900 font-extrabold text-xs sm:text-sm px-4 py-1 rounded-full border border-amber-300">
+                  ⏳ ${act.era} ${this.state.bilingual ? `(${act.eraZh})` : ""}
+                </span>
+              </div>
+
+              <!-- Illustrated Stage -->
+              <div class="my-4 animate-float">
+                ${act.svg}
+              </div>
+
+              <!-- Act Title & Bilingual Narration -->
+              <div class="bg-sky-50/80 border-2 border-sky-200 rounded-2xl p-4 sm:p-5 space-y-3">
+                <h3 class="text-lg sm:text-xl font-black text-sky-950">${act.title}</h3>
+                <p class="text-sm sm:text-base font-semibold text-slate-800 leading-relaxed">
+                  ${act.en}
+                </p>
+                ${this.state.bilingual ? `
+                  <p class="text-xs sm:text-sm font-medium text-slate-600 bg-white/90 p-3 rounded-xl border border-sky-100 leading-relaxed">
+                    💡 ${act.zh}
+                  </p>
+                ` : ""}
+                <!-- Key Vocab Spotlight -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-sky-200/70">
+                  <div class="flex items-center gap-2">
+                    <span class="bg-teal-600 text-white text-[11px] font-black px-2.5 py-0.5 rounded-lg">KEY WORD</span>
+                    <span class="font-black text-teal-900 text-sm sm:text-base">${act.vocab.word}</span>
+                    <span class="text-xs text-slate-500 font-mono">${act.vocab.phonetic}</span>
+                  </div>
+                  <span class="text-xs sm:text-sm font-extrabold text-teal-700">${this.state.bilingual ? `中文意思：${act.vocab.meaning}` : "Dental History Keyword"}</span>
+                </div>
+              </div>
+
+              <!-- Progress Dots & Navigation -->
+              <div class="flex items-center justify-between mt-6">
+                <button onclick="Game.prevStory()" ${idx === 0 ? "disabled" : ""} class="btn-3d px-4 py-2.5 rounded-xl font-extrabold text-sm bg-slate-100 text-slate-700 disabled:opacity-40">
+                  ⬅️ 上一幕
+                </button>
+
+                <div class="flex gap-2">
+                  ${STORY_ACTS.map((_, i) => `
+                    <span class="h-2.5 rounded-full transition-all ${i === idx ? "w-8 bg-amber-500" : "w-2.5 bg-slate-300"}"></span>
+                  `).join("")}
+                </div>
+
+                ${isLast ? `
+                  <button onclick="Game.finishStory()" class="btn-3d px-6 py-2.5 rounded-xl font-black text-sm bg-gradient-to-r from-teal-500 to-sky-600 text-white shadow-lg">
+                    開始保衛戰！Start Game 🚀
+                  </button>
+                ` : `
+                  <button onclick="Game.nextStory()" class="btn-3d px-5 py-2.5 rounded-xl font-extrabold text-sm bg-amber-400 hover:bg-amber-500 text-amber-950">
+                    下一幕 Next ➡️
+                  </button>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      nextStory() {
+        SoundFX.click();
+        if (this.state.storyStep < STORY_ACTS.length - 1) {
+          this.state.storyStep++;
+          this.render();
+        }
+      },
+
+      prevStory() {
+        SoundFX.click();
+        if (this.state.storyStep > 0) {
+          this.state.storyStep--;
+          this.render();
+        }
+      },
+
+      finishStory() {
+        SoundFX.correct();
+        this.state.seenIntro = true;
+        this.state.storyStep = 0;
+        this.saveGame();
+        this.switchScreen("hub");
+      },
+
+      /**
+       * ========================================================================
+       * VIEW 2: MAIN GAME HUB (主選單大廳)
+       * ========================================================================
+       */
+      viewHub() {
+        const clearedCount = this.state.clearedStages.length;
+        const brushCount = this.state.museumBrushes.length;
+        const needCraftPrompt = clearedCount >= 1 && brushCount === 0;
+
+        return `
+          <div class="flex-1 flex flex-col justify-between gap-5 animate-pop">
+            <!-- Hero Welcome Banner -->
+            <div class="bg-gradient-to-r from-sky-600 via-teal-600 to-emerald-600 rounded-3xl p-5 sm:p-7 text-white shadow-xl relative overflow-hidden">
+              <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="space-y-2 max-w-2xl">
+                  <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-extrabold">
+                    <span>🦷 Junior High English & Dental RPG</span>
+                    <span>•</span>
+                    <span>已通關 ${clearedCount} / 10 關</span>
+                  </div>
+                  <h2 class="text-2xl sm:text-3xl font-black tracking-tight">
+                    Welcome, Toothbrush Defender! 歡迎來到牙齒王國
+                  </h2>
+                  <p class="text-xs sm:text-sm text-sky-100 leading-relaxed">
+                    ${this.state.bilingual
+                      ? "先挑戰英文知識題庫，再進入【1分鐘限時卡牌戰鬥】刷爆細菌！通關掉落材料後，快到【牙刷工廠】打造一般、黃金或鑽石牙刷並收藏進博物館！"
+                      : "Answer English dental quizzes, battle bacteria in 60-second card turns, and craft Common, Gold, or Diamond toothbrushes in the Factory!"}
+                  </p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="Game.state.storyStep=0; Game.switchScreen('story')" class="btn-3d bg-amber-300 hover:bg-amber-400 text-amber-950 font-black text-xs sm:text-sm px-4 py-2.5 rounded-2xl flex items-center gap-2">
+                    <span>🎭</span> 重看牙刷歷史劇場
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            ${needCraftPrompt ? `
+              <div class="bg-amber-100 border-2 border-amber-400 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-md">
+                <div class="flex items-center gap-3">
+                  <span class="text-3xl">🏭</span>
+                  <div>
+                    <div class="font-black text-amber-950 text-sm sm:text-base">你已通過第 1 關樹枝試煉！材料已備齊！</div>
+                    <div class="text-xs text-amber-800 font-bold">快前往【牙刷製作工廠】打造你的第一支專屬牙刷（一般 / 黃金 / 鑽石）吧！</div>
+                  </div>
+                </div>
+                <button onclick="Game.switchScreen('factory')" class="btn-3d bg-amber-500 hover:bg-amber-600 text-white font-black text-xs sm:text-sm px-5 py-2.5 rounded-xl whitespace-nowrap">
+                  立即製作牙刷 ➡️
+                </button>
+              </div>
+            ` : ""}
+
+            <!-- 4 Main Feature Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+              <!-- 1. 10-Stage Adventure -->
+              <button onclick="Game.switchScreen('stage_select')" class="btn-3d text-left bg-white hover:bg-sky-50 border-3 border-sky-300 rounded-3xl p-5 sm:p-6 shadow-lg flex items-start gap-4 group">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-rose-500 to-orange-500 text-white text-3xl flex items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition">
+                  ⚔️
+                </div>
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-black uppercase text-rose-600 bg-rose-100 px-2 py-0.5 rounded-md">10 Stages</span>
+                    <span class="text-xs font-bold text-slate-400">進度 ${clearedCount}/10</span>
+                  </div>
+                  <h3 class="text-lg sm:text-xl font-black text-slate-900">十關卡大冒險 (Stage Battle)</h3>
+                  <p class="text-xs sm:text-sm text-slate-600 font-medium">
+                    每關 3 題國中英文知識 + 1 分鐘卡牌刷牙戰鬥，擊敗細菌掉落稀有材料！
+                  </p>
+                </div>
+              </button>
+
+              <!-- 2. Toothbrush Factory -->
+              <button onclick="Game.switchScreen('factory')" class="btn-3d text-left bg-white hover:bg-amber-50 border-3 border-amber-300 rounded-3xl p-5 sm:p-6 shadow-lg flex items-start gap-4 group">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-yellow-600 text-white text-3xl flex items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition">
+                  🏭
+                </div>
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-black uppercase text-amber-700 bg-amber-100 px-2 py-0.5 rounded-md">Craft & Gacha</span>
+                  </div>
+                  <h3 class="text-lg sm:text-xl font-black text-slate-900">牙刷製作工廠 (Toothbrush Factory)</h3>
+                  <p class="text-xs sm:text-sm text-slate-600 font-medium">
+                    自由搭配握把與刷毛，隨機鑑定出【一般、稀有、黃金、鑽石】專屬牙刷！
+                  </p>
+                </div>
+              </button>
+
+              <!-- 3. Toothbrush Museum -->
+              <button onclick="Game.switchScreen('museum')" class="btn-3d text-left bg-white hover:bg-indigo-50 border-3 border-indigo-300 rounded-3xl p-5 sm:p-6 shadow-lg flex items-start gap-4 group">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white text-3xl flex items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition">
+                  🏛️
+                </div>
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-black uppercase text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-md">已收藏 ${brushCount} 支</span>
+                  </div>
+                  <h3 class="text-lg sm:text-xl font-black text-slate-900">牙刷博物館 (Toothbrush Museum)</h3>
+                  <p class="text-xs sm:text-sm text-slate-600 font-medium">
+                    展示與裝備你親手製作的各級牙刷，並參觀從古至今的世界牙刷歷史文物！
+                  </p>
+                </div>
+              </button>
+
+              <!-- 4. Dental English Vocab Book -->
+              <button onclick="Game.switchScreen('vocab')" class="btn-3d text-left bg-white hover:bg-teal-50 border-3 border-teal-300 rounded-3xl p-5 sm:p-6 shadow-lg flex items-start gap-4 group">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white text-3xl flex items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition">
+                  📖
+                </div>
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-black uppercase text-teal-700 bg-teal-100 px-2 py-0.5 rounded-md">12 Core Words</span>
+                  </div>
+                  <h3 class="text-lg sm:text-xl font-black text-slate-900">刷牙英文單字圖鑑 (Vocab Book)</h3>
+                  <p class="text-xs sm:text-sm text-slate-600 font-medium">
+                    收錄牙刷構造、刷牙知識與細菌蛀牙核心英文單字與例句，隨時預習複習！
+                  </p>
+                </div>
+              </button>
+            </div>
+
+            <!-- Quick Battle Rules Summary Footer -->
+            <div class="bg-white/85 border border-slate-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+              <div class="flex flex-wrap items-center gap-4 font-bold">
+                <span>⏱️ 每回合限時 60 秒</span>
+                <span>🪥 攻擊牌：刷 5 次牙（打 2 隻怪，一隻怪需刷 3 次）</span>
+                <span>🫧 漱口水：防禦 1 回合</span>
+                <span>✨ 牙膏：攻擊強化成刷 10 次</span>
+              </div>
+              <button onclick="Game.resetProgress()" class="text-slate-400 hover:text-rose-600 underline font-bold">
+                重置存檔
+              </button>
+            </div>
+          </div>
+        `;
+      },
+
+      /**
+       * ========================================================================
+       * VIEW 3: 10-STAGE SELECTOR (十關卡選擇地圖)
+       * ========================================================================
+       */
+      viewStageSelect() {
+        return `
+          <div class="flex-1 flex flex-col gap-4 animate-pop">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-2xl p-4 border-2 border-sky-200 shadow-sm">
+              <div>
+                <h2 class="text-xl font-black text-sky-950">⚔️ 十關卡大冒險 (10-Stage Adventure)</h2>
+                <p class="text-xs text-slate-500 font-bold">通關可獲得製造牙刷的材料！第 1 關限用古代樹枝，第 2 關起自動裝備你的手作牙刷。</p>
+              </div>
+              <button onclick="Game.goHome()" class="btn-3d px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm">
+                🏠 返回大廳
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+              ${STAGES.map(st => {
+                const isUnlocked = st.id <= this.state.unlockedStage;
+                const isCleared = this.state.clearedStages.includes(st.id);
+                return `
+                  <div class="rounded-2xl border-2 p-4 flex flex-col justify-between transition ${
+                    isUnlocked
+                      ? "bg-white border-sky-300 shadow-md hover:border-sky-500"
+                      : "bg-slate-100/80 border-slate-200 opacity-65"
+                  }">
+                    <div>
+                      <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-black px-2.5 py-0.5 rounded-full ${
+                          isCleared ? "bg-emerald-100 text-emerald-800" : isUnlocked ? "bg-sky-100 text-sky-800" : "bg-slate-200 text-slate-500"
+                        }">
+                          STAGE ${st.id}
+                        </span>
+                        <span class="text-base">${isCleared ? "✅" : isUnlocked ? "🔥" : "🔒"}</span>
+                      </div>
+                      <h3 class="font-black text-sm text-slate-900 leading-snug">${st.nameZh}</h3>
+                      <p class="text-[11px] font-bold text-sky-700 mb-2">${st.nameEn}</p>
+                      <p class="text-xs text-slate-500 mb-3">${st.subtitle}</p>
+                    </div>
+
+                    <div class="space-y-2">
+                      <div class="bg-slate-50 rounded-xl p-2 text-[11px] font-bold text-slate-600 flex items-center justify-between">
+                        <span>👾 細菌數：${st.monsters.length} 隻</span>
+                        <span>❓ 英文題：3 題</span>
+                      </div>
+                      <button
+                        onclick="Game.startStage(${st.id})"
+                        ${!isUnlocked ? "disabled" : ""}
+                        class="btn-3d w-full py-2 rounded-xl font-black text-xs ${
+                          isUnlocked
+                            ? "bg-gradient-to-r from-sky-500 to-teal-500 text-white hover:from-sky-600 hover:to-teal-600"
+                            : "bg-slate-300 text-slate-500 cursor-not-allowed"
+                        }">
+                        ${isUnlocked ? (isCleared ? "再次挑戰 Replay" : "開始闖關 Start!") : "尚未解鎖 Locked"}
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      },
+
+      /**
+       * ========================================================================
+       * VIEW 4: STAGE ENGLISH QUIZ (每關 3 題英文知識闖關)
+       * ========================================================================
+       */
+      startStage(stageId) {
+        SoundFX.click();
+        const stage = STAGES.find(s => s.id === stageId);
+        if (!stage) return;
+
+        if (!stage.forceChewStick && this.state.museumBrushes.length === 0) {
+          this.showToast("提醒：你還沒製作牙刷，目前將暫用樹枝出戰！建議先去工廠製作牙刷喔！", "🏭");
+        }
+
+        this.state.activeStageId = stageId;
+        this.state.quizState = {
+          qIndex: 0,
+          correctCount: 0,
+          selectedOption: null,
+          showHint: false
+        };
+        this.switchScreen("quiz");
+      },
+
+      viewQuiz() {
+        const stage = STAGES.find(s => s.id === this.state.activeStageId);
+        const qs = this.state.quizState;
+        const qObj = stage.questions[qs.qIndex];
+        const answered = qs.selectedOption !== null;
+
+        return `
+          <div class="flex-1 flex items-center justify-center py-2">
+            <div class="bg-white rounded-3xl border-4 border-sky-300 shadow-2xl max-w-2xl w-full p-5 sm:p-7 animate-pop">
+              <!-- Quiz Header -->
+              <div class="flex items-center justify-between border-b-2 border-slate-100 pb-3 mb-4">
+                <div>
+                  <span class="text-xs font-black text-sky-600 uppercase">${stage.nameEn}</span>
+                  <h2 class="text-lg font-black text-slate-900">英文知識測驗 (${qs.qIndex + 1} / ${stage.questions.length})</h2>
+                </div>
+                <div class="bg-emerald-100 text-emerald-900 px-3 py-1 rounded-xl text-xs font-black">
+                  答對題數：${qs.correctCount} 題 (+開局額外抽牌)
+                </div>
+              </div>
+
+              <!-- Question Prompt -->
+              <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 sm:p-5 mb-4">
+                <p class="text-base sm:text-lg font-extrabold text-slate-900 leading-relaxed">
+                  Q${qs.qIndex + 1}. ${qObj.q}
+                </p>
+
+                ${this.state.bilingual ? `
+                  <div class="mt-3">
+                    ${qs.showHint ? `
+                      <div class="bg-amber-100 border border-amber-300 text-amber-950 text-xs sm:text-sm font-bold px-3 py-2 rounded-xl">
+                        💡 中文提示：${qObj.hint}
+                      </div>
+                    ` : `
+                      <button onclick="Game.revealQuizHint()" class="text-xs font-extrabold text-amber-700 bg-amber-100 hover:bg-amber-200 px-3 py-1 rounded-lg border border-amber-300">
+                        💡 需要中文提示？點我查看
+                      </button>
+                    `}
+                  </div>
+                ` : ""}
+              </div>
+
+              <!-- Multiple Choice Options -->
+              <div class="space-y-2.5">
+                ${qObj.options.map((opt, idx) => {
+                  let btnStyle = "bg-white hover:bg-sky-50 border-slate-200 text-slate-800";
+                  if (answered) {
+                    if (idx === qObj.answer) {
+                      btnStyle = "bg-emerald-100 border-emerald-500 text-emerald-950 ring-2 ring-emerald-400";
+                    } else if (idx === qs.selectedOption) {
+                      btnStyle = "bg-rose-100 border-rose-500 text-rose-950";
+                    } else {
+                      btnStyle = "bg-slate-50 border-slate-200 text-slate-400";
+                    }
+                  }
+                  const letters = ["A", "B", "C", "D"];
+                  return `
+                    <button
+                      onclick="Game.answerQuiz(${idx})"
+                      ${answered ? "disabled" : ""}
+                      class="w-full text-left p-3.5 rounded-2xl border-2 font-bold text-sm sm:text-base transition flex items-center gap-3 ${btnStyle}">
+                      <span class="w-8 h-8 rounded-xl bg-slate-100 border border-slate-300 flex items-center justify-center font-black text-xs shrink-0">
+                        ${letters[idx]}
+                      </span>
+                      <span>${opt}</span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+
+              <!-- Explanation & Next Button -->
+              ${answered ? `
+                <div class="mt-4 p-4 rounded-2xl border-2 ${qs.selectedOption === qObj.answer ? "bg-emerald-50 border-emerald-300" : "bg-rose-50 border-rose-300"} animate-pop">
+                  <div class="font-black text-sm mb-1 ${qs.selectedOption === qObj.answer ? "text-emerald-800" : "text-rose-800"}">
+                    ${qs.selectedOption === qObj.answer ? "🎉 答對了！Correct! 戰鬥開局獲得 +1 張額外手牌！" : "😅 差一點！正確答案是 " + qObj.options[qObj.answer]}
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed">${qObj.explain}</p>
+                  <div class="mt-4 flex justify-end">
+                    <button onclick="Game.nextQuizQuestion()" class="btn-3d px-6 py-2.5 rounded-xl font-black text-sm bg-sky-600 hover:bg-sky-700 text-white">
+                      ${qs.qIndex < stage.questions.length - 1 ? "下一題 Next Question ➡️" : "進入卡牌戰鬥！Enter Battle ⚔️"}
+                    </button>
+                  </div>
+                </div>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      },
+
+      revealQuizHint() {
+        SoundFX.click();
+        this.state.quizState.showHint = true;
+        this.render();
+      },
+
+      answerQuiz(idx) {
+        const stage = STAGES.find(s => s.id === this.state.activeStageId);
+        const qs = this.state.quizState;
+        if (qs.selectedOption !== null) return;
+        qs.selectedOption = idx;
+        if (idx === stage.questions[qs.qIndex].answer) {
+          qs.correctCount++;
+          SoundFX.correct();
+        } else {
+          SoundFX.wrong();
+        }
+        this.render();
+      },
+
+      nextQuizQuestion() {
+        SoundFX.click();
+        const stage = STAGES.find(s => s.id === this.state.activeStageId);
+        const qs = this.state.quizState;
+        if (qs.qIndex < stage.questions.length - 1) {
+          qs.qIndex++;
+          qs.selectedOption = null;
+          qs.showHint = false;
+          this.render();
+        } else {
+          this.startBattle(stage, qs.correctCount);
+        }
+      },
+
+      /**
+       * ========================================================================
+       * VIEW 5: TURN-BASED CARD BATTLE (一回合 1 分鐘卡牌戰鬥制)
+       * ========================================================================
+       * Rules implemented faithfully:
+       * - 1 Turn = 60 seconds (一回合為 1 分鐘).
+       * - Attack Card (刷牙): Performs 5 brush strokes (刷五次牙齒) and hits up to 2 monsters at once (攻擊一次可以打兩隻怪).
+       * - Monster requirement: 1 monster needs 3 full brushes (一隻怪需要刷三次 = 15 strokes total; 5 strokes = 1 brush clean).
+       * - Defense Card (漱口水): Lasts 1 full turn (一次可以維持一回合), blocking enemy attacks.
+       * - Buff Card (牙膏): Upgrades next Attack Card from 5 brushes to 10 brushes (將攻擊牌提升成刷牙十次 = 2 brush cleans per target!).
+       */
+      startBattle(stage, quizBonusCards) {
+        const weapon = this.getEquippedBrush(stage.forceChewStick);
+        const maxHp = weapon.bonusType === "hp" ? 120 : 100;
+
+        const monsters = stage.monsters.map((m, idx) => ({
+          uid: `m_${idx}`,
+          nameEn: m.nameEn,
+          nameZh: m.nameZh,
+          emoji: m.emoji,
+          color: m.color,
+          atk: m.atk,
+          maxBrushes: m.maxBrushes, // 3 brushes required
+          maxStrokes: m.maxBrushes * 5, // 15 strokes total (each brush = 5 strokes)
+          strokesRemaining: m.maxBrushes * 5,
+          hitAnim: false
+        }));
+
+        this.state.battleState = {
+          stage,
+          weapon,
+          turn: 1,
+          timeLeft: 60, // 1 minute per turn
+          playerHp: maxHp,
+          playerMaxHp: maxHp,
+          energy: 3,
+          maxEnergy: 3,
+          shieldActive: false, // Mouthwash shield for 1 turn
+          toothpasteBuff: false, // Upgrades next Attack from 5 strokes to 10 strokes
+          selectedTargets: [monsters[0]?.uid, monsters[1]?.uid].filter(Boolean),
+          monsters,
+          hand: [],
+          log: [
+            `⚔️ ${stage.nameZh}開始！裝備武器：【${weapon.nameZh}】`,
+            `💡 提示：每張刷牙牌刷 5 次牙齒（打 2 隻怪），一隻怪共需刷 3 次（15 刷洗度）！`
+          ],
+          outcome: null, // null | 'victory' | 'defeat'
+          droppedMaterials: null
+        };
+
+        // Draw initial hand (4 base + quiz bonus + diamond passive if any)
+        const extraFromWeapon = weapon.bonusType === "draw" ? 1 : 0;
+        this.drawTurnHand(4 + quizBonusCards + extraFromWeapon);
+        this.switchScreen("battle");
+        this.startBattleTimer();
+      },
+
+      drawTurnHand(count = 4) {
+        const bs = this.state.battleState;
+        // Balanced deck pool guaranteeing attack, toothpaste buff, and mouthwash defense
+        const pool = ["attack", "attack", "toothpaste", "mouthwash", "attack"];
+        const hand = [];
+        // Always guarantee at least 1 attack card in hand
+        hand.push(this.createCard("attack"));
+        for (let i = 1; i < count; i++) {
+          const type = pool[Math.floor(Math.random() * pool.length)];
+          hand.push(this.createCard(type));
+        }
+        bs.hand = hand;
+      },
+
+      createCard(type) {
+        const uid = "c_" + Math.random().toString(36).slice(2, 9);
+        if (type === "attack") {
+          return {
+            uid,
+            type: "attack",
+            cost: 1,
+            nameEn: "Brush Teeth",
+            nameZh: "攻擊牌：刷牙",
+            icon: "🪥",
+            descEn: "Brush 5 times! Hits up to 2 bacteria.",
+            descZh: "刷 5 次牙齒！同時攻擊最多 2 隻怪（增傷後刷 10 次）。"
+          };
+        }
+        if (type === "mouthwash") {
+          return {
+            uid,
+            type: "mouthwash",
+            cost: 1,
+            nameEn: "Mint Mouthwash",
+            nameZh: "防禦牌：漱口水",
+            icon: "🫧",
+            descEn: "Shields Tooth HP for 1 full turn!",
+            descZh: "形成薄荷防護罩，防禦維持一整回合！"
+          };
+        }
+        return {
+          uid,
+          type: "toothpaste",
+          cost: 1,
+          nameEn: "Fluoride Toothpaste",
+          nameZh: "增傷牌：牙膏",
+          icon: "✨",
+          descEn: "Boosts next Brush Attack from 5 to 10 strokes!",
+          descZh: "將下一張攻擊牌提升成【刷牙十次】！"
+        };
+      },
+
+      startBattleTimer() {
+        this.clearBattleTimer();
+        this._battleInterval = setInterval(() => {
+          const bs = this.state.battleState;
+          if (!bs || bs.outcome) {
+            this.clearBattleTimer();
+            return;
+          }
+          bs.timeLeft--;
+          const timerEl = document.getElementById("battle-timer-val");
+          const barEl = document.getElementById("battle-timer-bar");
+          if (timerEl) timerEl.textContent = `${bs.timeLeft}s`;
+          if (barEl) barEl.style.width = `${(bs.timeLeft / 60) * 100}%`;
+
+          if (bs.timeLeft <= 0) {
+            this.showToast("⏱️ 1 分鐘回合時間到！細菌準備反擊！", "⏰");
+            this.endPlayerTurn(true);
+          }
+        }, 1000);
+      },
+
+      toggleSelectMonster(uid) {
+        const bs = this.state.battleState;
+        if (!bs || bs.outcome) return;
+        const m = bs.monsters.find(x => x.uid === uid);
+        if (!m || m.strokesRemaining <= 0) return;
+
+        SoundFX.click();
+        if (bs.selectedTargets.includes(uid)) {
+          bs.selectedTargets = bs.selectedTargets.filter(id => id !== uid);
+        } else {
+          if (bs.selectedTargets.length >= 2) {
+            bs.selectedTargets.shift(); // Keep max 2 targets
+          }
+          bs.selectedTargets.push(uid);
+        }
+        this.render();
+      },
+
+      ensureValidTargets() {
+        const bs = this.state.battleState;
+        const alive = bs.monsters.filter(m => m.strokesRemaining > 0);
+        // Remove dead targets
+        bs.selectedTargets = bs.selectedTargets.filter(id => alive.some(m => m.uid === id));
+        // Auto-fill up to 2 alive targets so clicking Attack is always smooth
+        for (const m of alive) {
+          if (bs.selectedTargets.length < 2 && !bs.selectedTargets.includes(m.uid)) {
+            bs.selectedTargets.push(m.uid);
+          }
+        }
+      },
+
+      playCard(cardUid) {
+        const bs = this.state.battleState;
+        if (!bs || bs.outcome) return;
+        const cardIdx = bs.hand.findIndex(c => c.uid === cardUid);
+        if (cardIdx === -1) return;
+        const card = bs.hand[cardIdx];
+
+        if (bs.energy < card.cost) {
+          SoundFX.wrong();
+          this.showToast("能量不足 (Not enough Energy)！請按「結束回合」", "⚡");
+          return;
+        }
+
+        // Consume Energy & Remove Card from Hand
+        bs.energy -= card.cost;
+        bs.hand.splice(cardIdx, 1);
+
+        if (card.type === "mouthwash") {
+          SoundFX.shield();
+          bs.shieldActive = true;
+          bs.log.unshift(`🫧 使用【漱口水】！獲得薄荷防護罩，可抵擋本回合所有細菌攻擊！`);
+          this.showToast("🫧 漱口水護盾啟動！本回合無敵防禦！", "🛡️");
+        } else if (card.type === "toothpaste") {
+          SoundFX.buff();
+          bs.toothpasteBuff = true;
+          bs.log.unshift(`✨ 使用【含氟牙膏】！下一次刷牙攻擊將強化為【刷牙 10 次】！`);
+          this.showToast("✨ 牙膏增傷啟動！下次攻擊刷 10 次牙齒！", "✨");
+        } else if (card.type === "attack") {
+          SoundFX.brush();
+          this.ensureValidTargets();
+          const weaponExtra = bs.weapon.bonusType === "strokes" ? 2 : 0;
+          const baseStrokes = bs.toothpasteBuff ? 10 : 5;
+          const totalStrokes = baseStrokes + weaponExtra;
+          const wasBuffed = bs.toothpasteBuff;
+          bs.toothpasteBuff = false;
+
+          const hitNames = [];
+          bs.selectedTargets.forEach(targetId => {
+            const mon = bs.monsters.find(m => m.uid === targetId);
+            if (mon && mon.strokesRemaining > 0) {
+              mon.strokesRemaining = Math.max(0, mon.strokesRemaining - totalStrokes);
+              mon.hitAnim = true;
+              hitNames.push(`${mon.nameZh} (-${totalStrokes}刷)`);
+              setTimeout(() => { mon.hitAnim = false; }, 450);
+            }
+          });
+
+          bs.log.unshift(
+            `🪥 發動【刷牙攻擊${wasBuffed ? " (牙膏強化10次!)" : " (5次)"}】命中：${hitNames.join("、")}！`
+          );
+          this.ensureValidTargets();
+        }
+
+        // Check Victory
+        const allCleaned = bs.monsters.every(m => m.strokesRemaining <= 0);
+        if (allCleaned) {
+          this.handleBattleVictory();
+          return;
+        }
+
+        this.render();
+      },
+
+      endPlayerTurn(fromTimeout = false) {
+        const bs = this.state.battleState;
+        if (!bs || bs.outcome) return;
+
+        const aliveMonsters = bs.monsters.filter(m => m.strokesRemaining > 0);
+        if (aliveMonsters.length > 0) {
+          if (bs.shieldActive) {
+            SoundFX.shield();
+            bs.log.unshift(`🛡️ 【漱口水防護罩】成功抵擋了 ${aliveMonsters.length} 隻細菌的酸性攻擊！`);
+            this.showToast("🛡️ 漱口水護盾完美擋下細菌攻擊！", "🫧");
+          } else {
+            SoundFX.monsterHit();
+            const totalDmg = aliveMonsters.reduce((sum, m) => sum + m.atk, 0);
+            bs.playerHp = Math.max(0, bs.playerHp - totalDmg);
+            bs.log.unshift(`💥 細菌反擊！牙齒受到 ${totalDmg} 點酸蝕傷害！`);
+            this.showToast(`💥 細菌發動攻擊！牙齒健康 -${totalDmg}`, "🦠");
+          }
+        }
+
+        // Check Defeat
+        if (bs.playerHp <= 0) {
+          bs.outcome = "defeat";
+          this.clearBattleTimer();
+          this.render();
+          return;
+        }
+
+        // Advance to next turn
+        bs.turn++;
+        bs.timeLeft = 60;
+        bs.energy = bs.maxEnergy;
+        bs.shieldActive = false; // Mouthwash lasts 1 full turn
+        this.drawTurnHand(4 + (bs.weapon.bonusType === "draw" ? 1 : 0));
+        if (!fromTimeout) SoundFX.click();
+        this.render();
+      },
+
+      handleBattleVictory() {
+        SoundFX.correct();
+        this.clearBattleTimer();
+        const bs = this.state.battleState;
+        bs.outcome = "victory";
+
+        // Calculate Random + Stage Guaranteed Material Drops
+        const base = bs.stage.drops;
+        const drops = {
+          bamboo: base.bamboo + Math.floor(Math.random() * 2),
+          bristle: base.bristle + Math.floor(Math.random() * 2),
+          mint: base.mint + Math.floor(Math.random() * 2),
+          gold: base.gold + (Math.random() < 0.45 ? 1 : 0),
+          diamond: base.diamond + (Math.random() < 0.25 ? 1 : 0)
+        };
+        bs.droppedMaterials = drops;
+
+        // Add drops to inventory
+        Object.keys(drops).forEach(k => {
+          this.state.materials[k] = (this.state.materials[k] || 0) + drops[k];
+        });
+
+        // Unlock next stage
+        if (!this.state.clearedStages.includes(bs.stage.id)) {
+          this.state.clearedStages.push(bs.stage.id);
+        }
+        if (bs.stage.id >= this.state.unlockedStage && bs.stage.id < 10) {
+          this.state.unlockedStage = bs.stage.id + 1;
+        }
+
+        this.saveGame();
+        this.render();
+      },
+
+      viewBattle() {
+        const bs = this.state.battleState;
+        const weapon = bs.weapon;
+        const nextAttackStrokes = (bs.toothpasteBuff ? 10 : 5) + (weapon.bonusType === "strokes" ? 2 : 0);
+
+        return `
+          <div class="flex-1 flex flex-col justify-between gap-3 animate-pop">
+            <!-- Top Battle HUD: Turn, 60s Timer, Equipped Weapon -->
+            <div class="bg-white/95 rounded-2xl p-3 sm:px-5 border-2 border-sky-200 shadow-md flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <span class="bg-sky-900 text-white font-black text-xs sm:text-sm px-3 py-1 rounded-xl">
+                  TURN ${bs.turn}
+                </span>
+                <div>
+                  <div class="text-xs font-black text-slate-800">${bs.stage.nameZh}</div>
+                  <div class="text-[11px] font-bold text-teal-700">
+                    武器：${weapon.nameZh} ${weapon.bonusType !== "none" ? `(${weapon.bonusTextZh})` : ""}
+                  </div>
+                </div>
+              </div>
+
+              <!-- 60-Second Turn Countdown -->
+              <div class="flex items-center gap-3 bg-rose-50 border border-rose-200 px-3.5 py-1.5 rounded-xl min-w-[190px]">
+                <span class="text-lg">⏱️</span>
+                <div class="flex-1">
+                  <div class="flex justify-between text-[11px] font-black text-rose-800">
+                    <span>回合倒數 (1 Min)</span>
+                    <span id="battle-timer-val">${bs.timeLeft}s</span>
+                  </div>
+                  <div class="w-full h-2 bg-rose-200 rounded-full overflow-hidden mt-1">
+                    <div id="battle-timer-bar" class="h-full bg-rose-500 transition-all duration-500" style="width: ${(bs.timeLeft / 60) * 100}%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <button onclick="Game.goHome()" class="text-xs font-bold text-slate-500 hover:text-slate-800 underline">
+                撤退回大廳
+              </button>
+            </div>
+
+            <!-- Battlefield Arena: Monsters Row -->
+            <div class="bg-gradient-to-b from-sky-100/80 to-teal-50/90 border-2 border-sky-200 rounded-3xl p-4 sm:p-5 flex-1 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-black text-sky-900 bg-white/80 px-3 py-1 rounded-full">
+                  🎯 點選目標細菌（最多選 2 隻，攻擊牌一次可刷 2 隻怪！）
+                </span>
+                <span class="text-xs font-bold text-slate-600">一隻怪需刷 3 次 (15 刷洗度)</span>
+              </div>
+
+              <!-- Monsters Grid -->
+              <div class="grid grid-cols-2 sm:grid-cols-${Math.min(bs.monsters.length, 4)} gap-3 sm:gap-4 my-auto">
+                ${bs.monsters.map(m => {
+                  const isDead = m.strokesRemaining <= 0;
+                  const isSelected = bs.selectedTargets.includes(m.uid) && !isDead;
+                  const brushesDone = Math.floor((m.maxStrokes - m.strokesRemaining) / 5);
+                  const brushesLeft = Math.ceil(m.strokesRemaining / 5);
+
+                  return `
+                    <div
+                      onclick="Game.toggleSelectMonster('${m.uid}')"
+                      class="relative rounded-2xl p-3 sm:p-4 border-3 transition cursor-pointer flex flex-col items-center text-center ${
+                        isDead
+                          ? "bg-emerald-50/70 border-emerald-300 opacity-60 cursor-default"
+                          : isSelected
+                          ? "bg-white border-rose-500 ring-4 ring-rose-200 shadow-xl scale-[1.02]"
+                          : "bg-white/90 border-slate-200 hover:border-sky-400 shadow-md"
+                      } ${m.hitAnim ? "animate-hit" : ""}">
+
+                      ${isSelected ? `
+                        <span class="absolute -top-2.5 bg-rose-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full shadow">
+                          🎯 鎖定目標
+                        </span>
+                      ` : ""}
+
+                      ${isDead ? `
+                        <span class="absolute -top-2.5 bg-emerald-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full shadow">
+                          ✨ 已刷乾淨！
+                        </span>
+                      ` : ""}
+
+                      <!-- Monster Avatar -->
+                      <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center text-4xl sm:text-5xl mb-2 shadow-inner ${isDead ? "" : "animate-monster"}" style="background-color: ${m.color}33;">
+                        ${isDead ? "🦷" : m.emoji}
+                      </div>
+
+                      <div class="font-black text-xs sm:text-sm text-slate-900">${m.nameZh}</div>
+                      <div class="text-[11px] font-bold text-slate-500 mb-2">${m.nameEn}</div>
+
+                      <!-- 3-Brush Progress Segments (一隻怪需要刷三次) -->
+                      <div class="w-full space-y-1">
+                        <div class="flex justify-between text-[11px] font-extrabold">
+                          <span class="text-sky-800">${isDead ? "清潔完成" : `還需刷 ${brushesLeft} 次`}</span>
+                          <span class="text-slate-500">${m.strokesRemaining}/${m.maxStrokes}</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1">
+                          ${[0, 1, 2].map(seg => `
+                            <div class="h-2.5 rounded-full ${seg < brushesDone ? "bg-teal-400" : "bg-rose-400"}"></div>
+                          `).join("")}
+                        </div>
+                        <div class="text-[11px] font-bold text-rose-600 pt-1">
+                          ⚔️ 細菌攻擊力：${m.atk}
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+
+              <!-- Combat Log Strip -->
+              <div class="mt-3 bg-slate-900/90 text-sky-100 rounded-xl px-3.5 py-2 text-xs font-medium max-h-14 overflow-y-auto">
+                ${bs.log.slice(0, 2).map(line => `<div>${line}</div>`).join("")}
+              </div>
+            </div>
+
+            <!-- Player Status & Hand of Cards -->
+            <div class="bg-white rounded-3xl border-2 border-sky-200 p-3.5 sm:p-4 shadow-lg">
+              <!-- Player HP, Energy, Buff Indicators & End Turn -->
+              <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b border-slate-100">
+                <!-- Tooth Health -->
+                <div class="flex items-center gap-2.5">
+                  <div class="w-10 h-10 rounded-xl bg-sky-100 flex items-center justify-center text-2xl ${bs.shieldActive ? "animate-shield ring-2 ring-sky-400" : ""}">
+                    🦷
+                  </div>
+                  <div>
+                    <div class="text-xs font-black text-slate-800">
+                      牙齒健康 HP：${bs.playerHp} / ${bs.playerMaxHp}
+                    </div>
+                    <div class="w-36 sm:w-44 h-2.5 bg-slate-200 rounded-full overflow-hidden mt-1">
+                      <div class="h-full bg-gradient-to-r from-teal-400 to-sky-500 transition-all" style="width: ${(bs.playerHp / bs.playerMaxHp) * 100}%"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Active Buff Badges -->
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="bg-amber-100 border border-amber-300 text-amber-950 px-3 py-1 rounded-xl text-xs font-black">
+                    ⚡ 行動能量：${bs.energy} / ${bs.maxEnergy}
+                  </span>
+                  ${bs.shieldActive ? `
+                    <span class="bg-cyan-100 border border-cyan-400 text-cyan-900 px-3 py-1 rounded-xl text-xs font-black animate-pulse">
+                      🫧 漱口水護盾生效中（維持1回合）
+                    </span>
+                  ` : ""}
+                  ${bs.toothpasteBuff ? `
+                    <span class="bg-purple-100 border border-purple-400 text-purple-900 px-3 py-1 rounded-xl text-xs font-black animate-pulse">
+                      ✨ 牙膏增傷：下次刷牙 10 次！
+                    </span>
+                  ` : ""}
+                </div>
+
+                <button onclick="Game.endPlayerTurn(false)" class="btn-3d px-4 py-2 rounded-xl font-black text-xs sm:text-sm bg-slate-800 hover:bg-slate-900 text-white">
+                  結束回合 End Turn ⏭️
+                </button>
+              </div>
+
+              <!-- Cards Row -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5 sm:gap-3">
+                ${bs.hand.map(card => {
+                  const isAtk = card.type === "attack";
+                  const isDef = card.type === "mouthwash";
+                  const cardTheme = isAtk
+                    ? "from-sky-50 to-blue-100 border-sky-400"
+                    : isDef
+                    ? "from-teal-50 to-emerald-100 border-teal-400"
+                    : "from-amber-50 to-purple-100 border-purple-400";
+
+                  return `
+                    <button
+                      onclick="Game.playCard('${card.uid}')"
+                      ${bs.energy < card.cost ? "disabled" : ""}
+                      class="battle-card text-left rounded-2xl border-2 bg-gradient-to-b ${cardTheme} p-3 flex flex-col justify-between shadow-md disabled:opacity-45 disabled:cursor-not-allowed">
+                      <div>
+                        <div class="flex items-center justify-between mb-1">
+                          <span class="text-2xl">${card.icon}</span>
+                          <span class="bg-slate-900 text-white text-[10px] font-black px-2 py-0.5 rounded-full">⚡${card.cost}</span>
+                        </div>
+                        <div class="font-black text-xs sm:text-sm text-slate-900">${card.nameZh}</div>
+                        <div class="text-[11px] font-bold text-slate-600 mb-1.5">${card.nameEn}</div>
+                      </div>
+                      <div class="text-[11px] font-bold leading-snug bg-white/80 p-2 rounded-xl text-slate-800">
+                        ${isAtk
+                          ? `刷 <span class="text-rose-600 font-black">${nextAttackStrokes} 次</span>牙齒（同時打 2 隻怪）`
+                          : this.state.bilingual ? card.descZh : card.descEn}
+                      </div>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+
+            <!-- Victory / Defeat Overlay Modal -->
+            ${bs.outcome ? this.viewBattleOutcomeModal(bs) : ""}
+          </div>
+        `;
+      },
+
+      viewBattleOutcomeModal(bs) {
+        if (bs.outcome === "victory") {
+          const d = bs.droppedMaterials;
+          return `
+            <div class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+              <div class="bg-white rounded-3xl border-4 border-emerald-400 max-w-md w-full p-6 text-center shadow-2xl animate-pop space-y-4">
+                <div class="text-5xl">🏆</div>
+                <h3 class="text-2xl font-black text-emerald-800">關卡勝利！Stage Cleared!</h3>
+                <p class="text-xs sm:text-sm font-bold text-slate-600">
+                  你成功刷乾淨了所有細菌！獲得以下隨機掉落材料：
+                </p>
+
+                <!-- Dropped Materials Grid -->
+                <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5 grid grid-cols-3 gap-2 text-xs font-black">
+                  <div class="bg-white p-2 rounded-xl shadow-sm">🎋 竹子 +${d.bamboo}</div>
+                  <div class="bg-white p-2 rounded-xl shadow-sm">🧶 刷毛 +${d.bristle}</div>
+                  <div class="bg-white p-2 rounded-xl shadow-sm">🌿 薄荷 +${d.mint}</div>
+                  ${d.gold > 0 ? `<div class="bg-amber-100 p-2 rounded-xl shadow-sm text-amber-900">🪙 黃金 +${d.gold}</div>` : ""}
+                  ${d.diamond > 0 ? `<div class="bg-sky-100 p-2 rounded-xl shadow-sm text-sky-900">💎 鑽石 +${d.diamond}</div>` : ""}
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+                  <button onclick="Game.switchScreen('factory')" class="btn-3d flex-1 py-3 rounded-2xl font-black text-sm bg-gradient-to-r from-amber-400 to-orange-500 text-amber-950">
+                    🏭 前往製作牙刷！
+                  </button>
+                  <button onclick="Game.switchScreen('stage_select')" class="btn-3d flex-1 py-3 rounded-2xl font-black text-sm bg-sky-600 text-white">
+                    ⚔️ 繼續下一關
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl border-4 border-rose-400 max-w-md w-full p-6 text-center shadow-2xl animate-pop space-y-4">
+              <div class="text-5xl">🦷💦</div>
+              <h3 class="text-2xl font-black text-rose-700">牙齒被酸蝕了！Try Again!</h3>
+              <p class="text-xs sm:text-sm font-bold text-slate-600">
+                別氣餒！記得善用【漱口水】抵擋細菌攻擊，並用【牙膏】強化刷牙次數！
+              </p>
+              <div class="flex gap-3 pt-2">
+                <button onclick="Game.startStage(${bs.stage.id})" class="btn-3d flex-1 py-3 rounded-2xl font-black text-sm bg-rose-500 text-white">
+                  🔄 重新挑戰本關
+                </button>
+                <button onclick="Game.goHome()" class="btn-3d flex-1 py-3 rounded-2xl font-black text-sm bg-slate-200 text-slate-800">
+                  🏠 返回大廳
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      /**
+       * ========================================================================
+       * VIEW 6: TOOTHBRUSH FACTORY (牙刷製作工廠 - 隨機鑑定一般/稀有/黃金/鑽石)
+       * ========================================================================
+       */
+      factorySelection: {
+        handleId: "bamboo",
+        bristleId: "nylon"
+      },
+
+      selectFactoryPart(part, id) {
+        SoundFX.click();
+        this.factorySelection[part] = id;
+        this.render();
+      },
+
+      craftToothbrush() {
+        const m = this.state.materials;
+        // Standard craft cost: 2 Bamboo + 2 Bristle + 1 Mint
+        if (m.bamboo < 2 || m.bristle < 2 || m.mint < 1) {
+          SoundFX.wrong();
+          this.showToast("材料不足！需要 🎋竹子x2、🧶刷毛x2、🌿薄荷x1（通關可獲得）", "⚠️");
+          return;
+        }
+
+        // Deduct base materials
+        m.bamboo -= 2;
+        m.bristle -= 2;
+        m.mint -= 1;
+
+        // Roll Rarity (boosted if player holds Gold/Diamond shards!)
+        let roll = Math.random() * 100;
+        let usedRareCatalyst = "";
+        if (m.diamond > 0) {
+          m.diamond -= 1;
+          roll += 38;
+          usedRareCatalyst = "消耗 1 顆💎鑽石結晶提升傳說機率！";
+        } else if (m.gold > 0) {
+          m.gold -= 1;
+          roll += 22;
+          usedRareCatalyst = "消耗 1 塊🪙黃金碎片提升稀有機率！";
+        }
+
+        let rarity = "common";
+        let rarityZh = "一般 (Common)";
+        let bonusType = "none";
+        let bonusTextEn = "Standard Craft Brush";
+        let bonusTextZh = "標準手作牙刷（每次刷 5 下的穩定潔牙力）";
+
+        if (roll >= 86) {
+          rarity = "diamond";
+          rarityZh = "💎 鑽石級 (Diamond)";
+          bonusType = "strokes";
+          bonusTextEn = "Diamond Sonic Power: +2 extra brush strokes per attack!";
+          bonusTextZh = "鑽石被動：每次刷牙攻擊額外 +2 下刷洗度！";
+        } else if (roll >= 62) {
+          rarity = "gold";
+          rarityZh = "👑 黃金級 (Gold)";
+          bonusType = "draw";
+          bonusTextEn = "Golden Mint Aura: Draw +1 extra card every turn!";
+          bonusTextZh = "黃金被動：每回合額外多抽 1 張卡牌！";
+        } else if (roll >= 35) {
+          rarity = "rare";
+          rarityZh = "✨ 稀有級 (Rare)";
+          bonusType = "hp";
+          bonusTextEn = "Enamel Shield: +20 Max Tooth Health in battle!";
+          bonusTextZh = "稀有被動：戰鬥最大牙齒健康 +20 HP！";
+        }
+
+        const hObj = CRAFT_HANDLES.find(h => h.id === this.factorySelection.handleId);
+        const bObj = CRAFT_BRISTLES.find(b => b.id === this.factorySelection.bristleId);
+
+        const rarityPrefixEn = rarity === "diamond" ? "Diamond" : rarity === "gold" ? "Golden" : rarity === "rare" ? "Super" : "Fresh";
+        const rarityPrefixZh = rarity === "diamond" ? "鑽石" : rarity === "gold" ? "黃金" : rarity === "rare" ? "稀有" : "清新";
+
+        const newBrush = {
+          id: "tb_" + Date.now(),
+          nameEn: `${rarityPrefixEn} ${hObj.nameEn} Brush`,
+          nameZh: `${rarityPrefixZh}${hObj.nameZh}牙刷`,
+          rarity,
+          rarityZh,
+          handleId: hObj.id,
+          bristleId: bObj.id,
+          bonusType,
+          bonusTextEn,
+          bonusTextZh,
+          craftedAtStage: this.state.unlockedStage
+        };
+
+        this.state.museumBrushes.unshift(newBrush);
+        this.state.equippedBrushId = newBrush.id;
+        this.state.lastCrafted = { brush: newBrush, note: usedRareCatalyst };
+        this.saveGame();
+        SoundFX.craftSuccess(rarity);
+        this.render();
+      },
+
+      viewFactory() {
+        const m = this.state.materials;
+        const canCraft = m.bamboo >= 2 && m.bristle >= 2 && m.mint >= 1;
+        const sel = this.factorySelection;
+        const result = this.state.lastCrafted;
+
+        return `
+          <div class="flex-1 flex flex-col gap-4 animate-pop">
+            <div class="bg-white rounded-2xl p-4 border-2 border-amber-300 shadow-sm flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-xl font-black text-amber-950">🏭 牙刷製作工廠 (Toothbrush Factory)</h2>
+                <p class="text-xs text-slate-600 font-bold">組合材料打造專屬牙刷！製作完成後會隨機鑑定為【一般 / 稀有 / 黃金 / 鑽石】並自動收藏進博物館！</p>
+              </div>
+              <button onclick="Game.state.lastCrafted=null; Game.goHome()" class="btn-3d px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm">
+                🏠 返回大廳
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <!-- Left: Assembly Bench -->
+              <div class="lg:col-span-7 bg-white rounded-3xl border-2 border-amber-200 p-5 shadow-md space-y-5">
+                <!-- Step 1: Choose Handle -->
+                <div>
+                  <h3 class="text-sm font-black text-slate-800 mb-2">1️⃣ 選擇握把材質 (Choose Handle Material)</h3>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    ${CRAFT_HANDLES.map(h => `
+                      <button
+                        onclick="Game.selectFactoryPart('handleId', '${h.id}')"
+                        class="p-3 rounded-2xl border-2 text-left transition flex items-center gap-2.5 ${
+                          sel.handleId === h.id ? "border-amber-500 bg-amber-50 ring-2 ring-amber-300" : "border-slate-200 hover:bg-slate-50"
+                        }">
+                        <span class="w-6 h-6 rounded-full border shrink-0" style="background:${h.color}; border-color:${h.stroke}"></span>
+                        <div>
+                          <div class="font-black text-xs text-slate-900">${h.nameZh}</div>
+                          <div class="text-[11px] font-bold text-slate-500">${h.nameEn}</div>
+                        </div>
+                      </button>
+                    `).join("")}
+                  </div>
+                </div>
+
+                <!-- Step 2: Choose Bristles -->
+                <div>
+                  <h3 class="text-sm font-black text-slate-800 mb-2">2️⃣ 選擇刷毛種類 (Choose Bristle Type)</h3>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    ${CRAFT_BRISTLES.map(b => `
+                      <button
+                        onclick="Game.selectFactoryPart('bristleId', '${b.id}')"
+                        class="p-3 rounded-2xl border-2 text-left transition flex items-center gap-2.5 ${
+                          sel.bristleId === b.id ? "border-sky-500 bg-sky-50 ring-2 ring-sky-300" : "border-slate-200 hover:bg-slate-50"
+                        }">
+                        <span class="w-6 h-6 rounded-lg border border-slate-300 shrink-0" style="background:${b.color}"></span>
+                        <div>
+                          <div class="font-black text-xs text-slate-900">${b.nameZh}</div>
+                          <div class="text-[11px] font-bold text-slate-500">${b.nameEn}</div>
+                        </div>
+                      </button>
+                    `).join("")}
+                  </div>
+                </div>
+
+                <!-- Crafting Cost Box -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
+                  <div class="text-xs font-black text-slate-700">📦 每次製作消耗材料：</div>
+                  <div class="flex flex-wrap gap-3 text-xs font-extrabold">
+                    <span class="${m.bamboo >= 2 ? "text-emerald-700" : "text-rose-600"}">🎋 竹子：${m.bamboo} / 2</span>
+                    <span class="${m.bristle >= 2 ? "text-emerald-700" : "text-rose-600"}">🧶 刷毛：${m.bristle} / 2</span>
+                    <span class="${m.mint >= 1 ? "text-emerald-700" : "text-rose-600"}">🌿 薄荷：${m.mint} / 1</span>
+                  </div>
+                  <div class="text-[11px] text-amber-800 font-bold">
+                    ✨ 催化劑加成：若背包有 💎鑽石結晶 或 🪙黃金碎片，將自動消耗 1 個大幅提高【黃金／鑽石級】鑑定機率！
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: Live Preview & Appraisal Result -->
+              <div class="lg:col-span-5 bg-gradient-to-b from-amber-50 to-sky-50 rounded-3xl border-2 border-amber-300 p-5 shadow-md flex flex-col justify-between text-center">
+                <div>
+                  <span class="text-xs font-black uppercase tracking-wider text-amber-700">Live Blueprint 預覽設計圖</span>
+                  <div class="my-5 bg-white/90 rounded-2xl p-5 border border-amber-200 shadow-inner animate-float">
+                    ${this.renderToothbrushSVG(sel.handleId, sel.bristleId, "gold", "w-56 h-28")}
+                  </div>
+                </div>
+
+                ${result ? `
+                  <div class="mb-4 p-4 rounded-2xl border-2 border-white shadow-lg animate-pop rarity-${result.brush.rarity}">
+                    <div class="text-xs font-black uppercase">🎉 鑑定完成！Appraisal Result</div>
+                    <div class="text-lg font-black mt-0.5">${result.brush.rarityZh}</div>
+                    <div class="text-sm font-extrabold">${result.brush.nameZh}</div>
+                    <div class="text-xs font-bold opacity-85 mb-2">${result.brush.nameEn}</div>
+                    <div class="bg-white/85 text-slate-900 text-xs font-bold p-2 rounded-xl">
+                      ${result.brush.bonusTextZh}
+                    </div>
+                    ${result.note ? `<div class="text-[11px] font-black mt-1.5">${result.note}</div>` : ""}
+                    <div class="text-[11px] font-extrabold mt-2">✅ 已自動裝備並收藏至牙刷博物館！</div>
+                  </div>
+                ` : ""}
+
+                <div class="space-y-2.5">
+                  <button
+                    onclick="Game.craftToothbrush()"
+                    ${!canCraft ? "disabled" : ""}
+                    class="btn-3d w-full py-3.5 rounded-2xl font-black text-base ${
+                      canCraft
+                        ? "bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 text-amber-950 shadow-lg"
+                        : "bg-slate-300 text-slate-500 cursor-not-allowed"
+                    }">
+                    🔨 開始製作並鑑定牙刷！
+                  </button>
+                  <button onclick="Game.switchScreen('museum')" class="btn-3d w-full py-2.5 rounded-xl font-extrabold text-xs bg-indigo-600 text-white">
+                    🏛️ 前往牙刷博物館查看收藏 (${this.state.museumBrushes.length})
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      /**
+       * ========================================================================
+       * VIEW 7: TOOTHBRUSH MUSEUM (牙刷收藏與世界歷史博物館)
+       * ========================================================================
+       */
+      equipBrush(brushId) {
+        SoundFX.correct();
+        this.state.equippedBrushId = brushId;
+        this.saveGame();
+        const b = this.getEquippedBrush();
+        this.showToast(`已裝備【${b.nameZh}】！第 2~10 關戰鬥將使用此牙刷！`, "🪥");
+        this.render();
+      },
+
+      setMuseumFilter(filter) {
+        SoundFX.click();
+        this.state.museumFilter = filter;
+        this.render();
+      },
+
+      viewMuseum() {
+        const filter = this.state.museumFilter;
+        const filteredBrushes = filter === "all"
+          ? this.state.museumBrushes
+          : this.state.museumBrushes.filter(b => b.rarity === filter);
+
+        return `
+          <div class="flex-1 flex flex-col gap-5 animate-pop">
+            <div class="bg-white rounded-2xl p-4 border-2 border-indigo-300 shadow-sm flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-xl font-black text-indigo-950">🏛️ 牙刷收藏與歷史博物館 (Toothbrush Museum)</h2>
+                <p class="text-xs text-slate-600 font-bold">展示你製作的所有【一般 / 稀有 / 黃金 / 鑽石】牙刷，並可隨時切換裝備！</p>
+              </div>
+              <button onclick="Game.goHome()" class="btn-3d px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm">
+                🏠 返回大廳
+              </button>
+            </div>
+
+            <!-- Wing 1: Player's Crafted Toothbrush Collection -->
+            <section class="bg-white rounded-3xl border-2 border-indigo-200 p-5 shadow-md space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-base sm:text-lg font-black text-indigo-950">
+                  ✨ 我的手作牙刷典藏館 (${this.state.museumBrushes.length} 支)
+                </h3>
+                <!-- Rarity Filter Tabs -->
+                <div class="flex flex-wrap gap-1.5 text-xs font-extrabold">
+                  ${[
+                    { id: "all", label: "全部" },
+                    { id: "common", label: "一般" },
+                    { id: "rare", label: "稀有" },
+                    { id: "gold", label: "👑 黃金" },
+                    { id: "diamond", label: "💎 鑽石" }
+                  ].map(tab => `
+                    <button
+                      onclick="Game.setMuseumFilter('${tab.id}')"
+                      class="px-3 py-1 rounded-xl border ${
+                        filter === tab.id ? "bg-indigo-600 text-white border-indigo-600" : "bg-slate-100 text-slate-700 border-slate-200"
+                      }">
+                      ${tab.label}
+                    </button>
+                  `).join("")}
+                </div>
+              </div>
+
+              ${filteredBrushes.length === 0 ? `
+                <div class="bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-8 text-center space-y-3">
+                  <div class="text-4xl">🪥</div>
+                  <p class="font-bold text-slate-600 text-sm">博物館此展櫃目前還沒有牙刷喔！</p>
+                  <button onclick="Game.switchScreen('factory')" class="btn-3d px-5 py-2.5 rounded-xl bg-amber-400 text-amber-950 font-black text-xs sm:text-sm">
+                    🏭 前往牙刷工廠製作第一支牙刷
+                  </button>
+                </div>
+              ` : `
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  ${filteredBrushes.map(b => {
+                    const isEquipped = this.state.equippedBrushId === b.id;
+                    return `
+                      <div class="rounded-2xl border-2 p-4 flex flex-col justify-between transition ${
+                        isEquipped ? "border-indigo-600 ring-2 ring-indigo-300 bg-indigo-50/40" : "border-slate-200 bg-white"
+                      }">
+                        <div>
+                          <div class="flex items-center justify-between mb-2">
+                            <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full rarity-${b.rarity}">
+                              ${b.rarityZh}
+                            </span>
+                            ${isEquipped ? `<span class="text-xs font-black text-indigo-700">✅ 裝備中</span>` : ""}
+                          </div>
+                          <div class="my-2 bg-slate-50 rounded-xl p-2">
+                            ${this.renderToothbrushSVG(b.handleId, b.bristleId, b.rarity, "w-44 h-20")}
+                          </div>
+                          <h4 class="font-black text-sm text-slate-900">${b.nameZh}</h4>
+                          <p class="text-xs font-bold text-slate-500 mb-2">${b.nameEn}</p>
+                          <p class="text-xs font-bold text-teal-800 bg-teal-50 p-2 rounded-xl mb-3">
+                            ${b.bonusTextZh}
+                          </p>
+                        </div>
+                        <button
+                          onclick="Game.equipBrush('${b.id}')"
+                          ${isEquipped ? "disabled" : ""}
+                          class="btn-3d w-full py-2 rounded-xl font-black text-xs ${
+                            isEquipped ? "bg-indigo-100 text-indigo-700 cursor-default" : "bg-indigo-600 hover:bg-indigo-700 text-white"
+                          }">
+                          ${isEquipped ? "目前戰鬥武器" : "裝備此牙刷 Equip"}
+                        </button>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              `}
+            </section>
+
+            <!-- Wing 2: World Toothbrush History Gallery -->
+            <section class="bg-amber-50/70 rounded-3xl border-2 border-amber-200 p-5 shadow-md space-y-4">
+              <div>
+                <h3 class="text-base sm:text-lg font-black text-amber-950">📜 世界牙刷歷史文物展 (World History Gallery)</h3>
+                <p class="text-xs text-amber-800 font-bold">隨著關卡推進，自動解鎖從西元前 3000 年到現代的珍貴潔牙文物！</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                ${HISTORY_EXHIBITS.map(ex => {
+                  const unlocked = this.state.unlockedStage >= ex.unlockStage;
+                  return `
+                    <div class="rounded-2xl p-3.5 border-2 ${unlocked ? "bg-white border-amber-300 shadow-sm" : "bg-slate-100 border-slate-200 opacity-65"}">
+                      <div class="text-[11px] font-black text-amber-700 mb-1">${unlocked ? ex.year : `🔒 第 ${ex.unlockStage} 關解鎖`}</div>
+                      <div class="font-black text-sm text-slate-900">${unlocked ? ex.nameZh : "神秘歷史文物"}</div>
+                      <div class="text-[11px] font-bold text-indigo-700 mb-2">${unlocked ? ex.nameEn : "Locked Exhibit"}</div>
+                      <p class="text-xs text-slate-600 leading-relaxed">
+                        ${unlocked ? (this.state.bilingual ? ex.descZh : ex.descEn) : "繼續推進關卡以解鎖此時期的牙刷歷史介紹。"}
+                      </p>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </section>
+          </div>
+        `;
+      },
+
+      /**
+       * ========================================================================
+       * VIEW 8: DENTAL ENGLISH VOCABULARY BOOK (刷牙英文單字圖鑑)
+       * ========================================================================
+       */
+      viewVocabBook() {
+        return `
+          <div class="flex-1 flex flex-col gap-4 animate-pop">
+            <div class="bg-white rounded-2xl p-4 border-2 border-teal-300 shadow-sm flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-xl font-black text-teal-950">📖 刷牙與牙齒英文單字圖鑑 (Dental English Vocab)</h2>
+                <p class="text-xs text-slate-600 font-bold">熟記這些國中必備健康英語單字，闖關答題無往不利！</p>
+              </div>
+              <button onclick="Game.goHome()" class="btn-3d px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm">
+                🏠 返回大廳
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              ${VOCAB_BOOK.map(v => `
+                <div class="bg-white rounded-2xl border-2 border-teal-100 hover:border-teal-400 p-4 shadow-sm transition flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-baseline justify-between gap-2 mb-1">
+                      <span class="text-lg font-black text-teal-900">${v.word}</span>
+                      <span class="text-xs font-mono text-slate-400">${v.pos} ${v.phonetic}</span>
+                    </div>
+                    <div class="inline-block bg-teal-100 text-teal-900 text-xs font-extrabold px-2.5 py-0.5 rounded-lg mb-2.5">
+                      ${v.zh}
+                    </div>
+                    <p class="text-xs sm:text-sm font-semibold text-slate-800 leading-relaxed">
+                      "${v.exEn}"
+                    </p>
+                  </div>
+                  ${this.state.bilingual ? `
+                    <p class="text-xs text-slate-500 font-medium mt-2 pt-2 border-t border-slate-100">
+                      ${v.exZh}
+                    </p>
+                  ` : ""}
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+    };
+
+    // Initialize Game on Load
+    window.addEventListener("DOMContentLoaded", () => {
+      Game.init();
+    });
+  </script>
+</body>
+</html>
